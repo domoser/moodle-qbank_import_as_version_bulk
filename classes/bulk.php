@@ -85,10 +85,11 @@ class bulk {
      * @param \stdClass $category Root of the allowed category subtree.
      * @param bool $mergetags Merge existing tags.
      * @param bool $force Save warnings as drafts.
-     * @return array Results with name and result for each question.
+     * @param bool $skipunchanged Create no version for questions identical to their latest version.
+     * @return array Results with name, category, result and unchanged for each question.
      */
     public static function import(qformat_xml $format, string $filename, \stdClass $category,
-            bool $mergetags, bool $force): array {
+            bool $mergetags, bool $force, bool $skipunchanged = true): array {
         global $DB;
 
         if (!is_readable($filename) || ($content = file_get_contents($filename)) === false || $content === '') {
@@ -155,6 +156,7 @@ class bulk {
             $items[] = [
                 'question' => $question,
                 'parsed' => $parsed[0],
+                'unchanged' => $skipunchanged && self::is_unchanged($format, $record->id, $parsed[0]),
                 'category' => $DB->get_field(
                     'question_categories',
                     'name',
@@ -167,9 +169,19 @@ class bulk {
         $results = [];
         foreach ($items as $item) {
             $question = $item['question'];
+            if ($item['unchanged']) {
+                $results[] = [
+                    'name' => $question->name,
+                    'category' => $item['category'],
+                    'result' => true,
+                    'unchanged' => true,
+                ];
+                continue;
+            }
             $results[] = [
                 'name' => $question->name,
                 'category' => $item['category'],
+                'unchanged' => false,
                 'result' => importer::import_parsed_question(
                     $format,
                     $question,
@@ -181,6 +193,107 @@ class bulk {
             ];
         }
         return $results;
+    }
+
+    /**
+     * Whether a parsed question from a file is the same as the saved version $questionid.
+     *
+     * The saved version is exported with Moodle's XML format and parsed again, so that both sides went through
+     * the same import code with the same defaults. Then both are compared field by field, ignoring fields that
+     * change on every save (ids, stamps, times) and comparing attached files by name and content.
+     *
+     * @param qformat_xml $format XML parser.
+     * @param int $questionid Saved question version.
+     * @param \stdClass $parsed Question parsed from the file.
+     * @return bool True if nothing relevant differs.
+     */
+    public static function is_unchanged(qformat_xml $format, int $questionid, \stdClass $parsed): bool {
+        $data = clone question_bank::load_question_data($questionid);
+        $data->options = clone $data->options;
+        $errorsbefore = $format->importerrors;
+        ob_start();
+        try {
+            $xml = $format->writequestion($data);
+            $saved = $xml ? $format->import_questions(xmlize('<quiz>' . $xml . '</quiz>', 0, 'UTF-8', true)
+                ['quiz']['#']['question']) : [];
+        } catch (\Throwable $e) {
+            $saved = [];
+        } finally {
+            ob_end_clean();
+        }
+        if ($format->importerrors !== $errorsbefore) {
+            // The saved version could not be read back, so treat it as changed.
+            $format->importerrors = $errorsbefore;
+            return false;
+        }
+        if (count($saved) !== 1) {
+            return false;
+        }
+        return self::normalise($saved[0]) === self::normalise($parsed);
+    }
+
+    /**
+     * Turn a parsed question into a canonical array for comparison.
+     *
+     * @param mixed $value Parsed value.
+     * @param string $key Key of this value in its parent.
+     * @return mixed Canonical value.
+     */
+    private static function normalise($value, string $key = '') {
+        static $ignore = ['id', 'stamp', 'version', 'versionid', 'timecreated', 'timemodified', 'createdby',
+            'modifiedby', 'context', 'category', 'contextid', 'questionbankentryid', 'importerrors'];
+        if (is_object($value)) {
+            $value = (array) $value;
+        }
+        if (is_array($value)) {
+            $result = [];
+            foreach ($value as $k => $v) {
+                $k = (string) $k;
+                if (in_array($k, $ignore, true)) {
+                    continue;
+                }
+                if (($k === 'tags' || $k === 'coursetags') && !\core_tag_tag::is_enabled('core_question', 'question')) {
+                    continue;
+                }
+                $result[$k] = self::normalise($v, $k);
+            }
+            if ($key === 'tags' || $key === 'coursetags') {
+                sort($result);
+            } else {
+                ksort($result);
+            }
+            return $result;
+        }
+        if (preg_match('/itemid$/', $key)) {
+            return self::draft_files_hash((int) $value);
+        }
+        if (is_bool($value) || $value === null) {
+            return (string) (int) $value;
+        }
+        if (is_numeric($value)) {
+            return rtrim(rtrim(sprintf('%.7F', (float) $value), '0'), '.');
+        }
+        return trim(str_replace("\r\n", "\n", (string) $value));
+    }
+
+    /**
+     * Names and contents of the files in a draft area, as one string.
+     *
+     * @param int $itemid Draft item id.
+     * @return string Sorted list of path and content hash, empty if there are no files.
+     */
+    private static function draft_files_hash(int $itemid): string {
+        global $USER;
+        if (!$itemid) {
+            return '';
+        }
+        $files = get_file_storage()->get_area_files(\context_user::instance($USER->id)->id, 'user', 'draft',
+            $itemid, 'filepath, filename', false);
+        $list = [];
+        foreach ($files as $file) {
+            $list[] = $file->get_filepath() . $file->get_filename() . ':' . $file->get_contenthash();
+        }
+        return implode(',', $list);
     }
 
     /**
@@ -291,7 +404,7 @@ class bulk {
                         $parsed->fraction[$i] = $grade;
                     }
                 }
-                $row['action'] = 'version';
+                $row['action'] = self::is_unchanged($format, $latestid, $parsed) ? 'unchanged' : 'version';
                 $row['category'] = $DB->get_field('question_categories', 'name',
                     ['id' => $entry->questioncategoryid], MUST_EXIST);
                 $row['question'] = $question;

@@ -26,6 +26,6 @@ defined('MOODLE_INTERNAL') || die();
 
 $plugin->component = 'qbank_importasversion';
 $plugin->release = '1.7.0 for Moodle 4.0+';
-$plugin->version = 2026120600;
+$plugin->version = 2026120700;
 $plugin->requires = 2022041900;
 $plugin->maturity = MATURITY_STABLE;

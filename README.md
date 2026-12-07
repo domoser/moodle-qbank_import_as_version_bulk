@@ -46,8 +46,11 @@ page was opened (all categories of that course or context):
 - An ID number that occurs twice in the file, or more than once in the question bank, an invalid question or a
   changed question type stops the upload before anything is saved.
 
-**Preview** shows for every question what will happen, without saving anything. Importing the same file twice
-creates a second new version of every matched question, so only upload the questions you want to update.
+**Preview** shows for every question what will happen, without saving anything.
+
+In both ways, a question that is identical to its latest version gets no new version. The latest version is
+exported and parsed again and compared field by field with the question from the file (attached files by name
+and content), so uploading the same file twice changes nothing.
 
 ## Installing from the Moodle Marketplace
 

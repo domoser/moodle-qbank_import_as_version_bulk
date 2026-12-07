@@ -141,6 +141,7 @@ echo $OUTPUT->single_button($exporturl, get_string('bulkexport', 'qbank_importas
 
 if ($results !== null) {
     $successes = 0;
+    $unchanged = 0;
     $table = new html_table();
     $table->head = [
         get_string('bulkresultcategory', 'qbank_importasversion'),
@@ -154,6 +155,10 @@ if ($results !== null) {
         if (!empty($result->error)) {
             $status = get_string('bulkresultfailed', 'qbank_importasversion');
             $details = s($result->error);
+        } else if (!empty($item['unchanged'])) {
+            $unchanged++;
+            $status = get_string('bulkidnumberactionunchanged', 'qbank_importasversion');
+            $details = '';
         } else {
             $successes++;
             $status = get_string(
@@ -172,9 +177,10 @@ if ($results !== null) {
     echo $OUTPUT->notification(
         get_string('bulkresultsummary', 'qbank_importasversion', (object) [
             'successes' => $successes,
+            'unchanged' => $unchanged,
             'total' => count($results),
         ]),
-        $successes === count($results)
+        $successes + $unchanged === count($results)
             ? \core\output\notification::NOTIFY_SUCCESS
             : \core\output\notification::NOTIFY_WARNING
     );
@@ -184,7 +190,7 @@ if ($results !== null) {
 $form->display();
 
 if ($idrows !== null) {
-    $counts = ['version' => 0, 'new' => 0, 'skip' => 0, 'failed' => 0];
+    $counts = ['version' => 0, 'unchanged' => 0, 'new' => 0, 'skip' => 0, 'failed' => 0];
     $table = new html_table();
     $table->head = [
         get_string('bulkresultquestion', 'qbank_importasversion'),

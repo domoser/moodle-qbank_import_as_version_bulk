@@ -57,16 +57,17 @@ final class bulk_test extends \advanced_testcase {
      * Import an XML string using Moodle's XML parser.
      *
      * @param string $xml XML content.
+     * @param bool $skipunchanged Skip questions without changes.
      * @return array Import results.
      */
-    private function import_xml(string $xml): array {
+    private function import_xml(string $xml, bool $skipunchanged = false): array {
         $file = make_request_directory() . '/bulk.xml';
         file_put_contents($file, $xml);
         $format = new \qformat_xml();
         $format->displayprogress = false;
         $format->setCourse($this->course);
         $format->setContexts([\context_course::instance($this->course->id)]);
-        return bulk::import($format, $file, $this->category, false, false);
+        return bulk::import($format, $file, $this->category, false, false, $skipunchanged);
     }
 
     public function test_export_edit_and_import_multiple_questions(): void {
@@ -256,5 +257,16 @@ final class bulk_test extends \advanced_testcase {
             $this->assertSame('nopermissions', $e->errorcode);
         }
         $this->assertEquals(2, $DB->count_records('question_versions'));
+    }
+
+    public function test_unchanged_questions_get_no_new_version(): void {
+        global $DB;
+
+        $xml = bulk::export($this->category);
+        $xml = str_replace('<text>First</text>', '<text>Renamed</text>', $xml);
+        $results = $this->import_xml($xml, true);
+        $this->assertSame([false, true], array_column($results, 'unchanged'));
+        $this->assertEquals(3, $DB->count_records('question_versions'));
+        $this->assertTrue($DB->record_exists('question', ['name' => 'Renamed']));
     }
 }

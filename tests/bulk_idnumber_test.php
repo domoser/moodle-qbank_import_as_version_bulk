@@ -234,4 +234,29 @@ XML;
         $this->assertSame([1, 2, 3], array_map('intval', array_column($versions, 'version')));
         $this->assertSame('Third', $versions[2]->name);
     }
+
+    public function test_identical_question_gets_no_new_version(): void {
+        $xml = self::shortanswer('Brand new', 'B_T2_5.1-F01', 'Same text');
+        $this->import($xml);
+        $rows = $this->import($xml . self::shortanswer('New A', 'B_T2_4.6.3-F06'));
+        $this->assertSame(['unchanged', 'version'], array_column($rows, 'action'));
+        $this->assertCount(1, $this->versions('B_T2_5.1-F01'));
+
+        $rows = $this->import(self::shortanswer('Brand new', 'B_T2_5.1-F01', 'Other text'));
+        $this->assertSame(['version'], array_column($rows, 'action'));
+        $this->assertCount(2, $this->versions('B_T2_5.1-F01'));
+    }
+
+    public function test_changed_answer_or_grade_is_detected(): void {
+        $xml = self::shortanswer('Brand new', 'B_T2_5.1-F01', 'Same text');
+        $this->import($xml);
+        $rows = $this->import(str_replace('<text>42</text>', '<text>43</text>', $xml), true, true);
+        $this->assertSame('version', $rows[0]['action']);
+        $rows = $this->import(str_replace('<defaultgrade>1</defaultgrade>', '<defaultgrade>2</defaultgrade>', $xml),
+            true, true);
+        $this->assertSame('version', $rows[0]['action']);
+        $rows = $this->import(str_replace('<defaultgrade>1</defaultgrade>', '<defaultgrade>1.0000000</defaultgrade>',
+            $xml), true, true);
+        $this->assertSame('unchanged', $rows[0]['action']);
+    }
 }
