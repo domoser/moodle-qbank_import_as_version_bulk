@@ -30,6 +30,15 @@ Feature: Importing a question as a new version of an existing question
     And I press "Cancel"
     Then I should see "v1" in the "Test question" "table_row"
 
+  Scenario: Open bulk editing for a question category
+    When I am on the "Course 1" "core_question > course question bank" page logged in as teacher
+    And I choose "Import a new version" action for "Test question" in the question bank
+    And I press "Export or import multiple question versions in this category"
+    Then I should see "Bulk export and import question versions"
+    And I should see "Category: Test questions"
+    And I should see "Download questions for versioned editing"
+    When I press "Download questions for versioned editing"
+
   @javascript @_file_upload
   Scenario: Question can be imported as a new version
     When I am on the "Course 1" "core_question > course question bank" page logged in as teacher

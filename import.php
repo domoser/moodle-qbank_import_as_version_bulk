@@ -159,6 +159,9 @@ echo $OUTPUT->header();
 
 echo $OUTPUT->heading($title);
 
+$bulkurl = new moodle_url('/question/bank/importasversion/bulk.php', $urlparams);
+echo $OUTPUT->single_button($bulkurl, get_string('bulkopen', 'qbank_importasversion'), 'get');
+
 $importform->display();
 
 echo $OUTPUT->footer();

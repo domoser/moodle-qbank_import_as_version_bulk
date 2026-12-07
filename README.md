@@ -8,6 +8,28 @@ single question. If possible (e.g. if the question type matches) then that quest
 version of this question. (This is different from the standard way of importing questions, which always
 creates new questions.)
 
+## Bulk editing
+
+In the question bank, choose **Import a new version** for a question in the category, then select
+**Export or import multiple question versions in this category**. Download the XML, edit it locally,
+and upload it on the same page. The export contains editable, visible latest versions from the
+selected category and all its subcategories. Questions can be removed from the file to exclude them.
+Each imported question stays in its original category.
+
+Keep the `qbank_importasversion_source` element and its contents unchanged for each question. It
+identifies the original version even if the question name is changed. The file must be imported
+into the same Moodle installation and category tree. Standard Moodle XML exports do not contain this
+identifier and cannot be used for bulk import. Missing, duplicate, mismatched or stale identifiers,
+changed question types, and invalid questions stop the upload before any versions are saved. Export
+again if another version was created after the download.
+
+Each question requires edit permission. Valid questions are saved individually as new versions of
+their existing question bank entries. The import summary lists the category and name of every
+question, whether its new version was created, saved as a Draft, or failed, and reports the total
+number of successful updates. A save failure is reported for that question and does not undo other
+successfully imported questions. The existing options for merging tags and retaining warnings as
+drafts apply to each imported question.
+
 
 ## Installing from the Moodle Marketplace
 

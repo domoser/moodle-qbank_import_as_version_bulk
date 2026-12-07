@@ -62,11 +62,8 @@ class importer extends qformat_xml {
         bool $force = true,
         bool $draftonnotice = false
     ) {
-        global $USER, $DB;
-
-        $context = context::instance_by_id($question->contextid);
         $contexts = $qformat->contexts ?? [];
-        $contexts[] = $context;
+        $contexts[] = context::instance_by_id($question->contextid);
         $qformat->setContexts($contexts);
 
         // STAGE 1: Parse the file.
@@ -90,18 +87,39 @@ class importer extends qformat_xml {
             return $result;
         }
 
-        // Count number of questions processed.
-        $count = 0;
+        return self::import_parsed_question($qformat, $question, $importedquestions[0], $mergetags, $force, $draftonnotice);
+    }
 
-        // For now, single question.
-        $importedquestion = $importedquestions[0];
+    /**
+     * Save an already parsed question as a new version.
+     *
+     * @param qformat_xml $qformat Import format.
+     * @param question_definition $question Existing question.
+     * @param stdClass $importedquestion Parsed question.
+     * @param bool $mergetags Merge existing tags.
+     * @param bool $force Allow notices.
+     * @param bool $draftonnotice Save warnings as draft.
+     * @return object|bool Import result.
+     */
+    public static function import_parsed_question(
+        qformat_xml $qformat,
+        question_definition $question,
+        stdClass $importedquestion,
+        bool $mergetags = false,
+        bool $force = true,
+        bool $draftonnotice = false
+    ) {
+        global $USER, $DB;
+
+        $context = context::instance_by_id($question->contextid);
+        $contexts = $qformat->contexts ?? [];
+        $contexts[] = $context;
+        $qformat->setContexts($contexts);
 
         $transaction = $DB->start_delegated_transaction();
 
-        $count++;
-
         if ($qformat->displayprogress) {
-            echo "<hr /><p><b>{$count}</b>. " . $qformat->format_question_text($question) . "</p>";
+            echo "<hr /><p><b>1</b>. " . $qformat->format_question_text($question) . "</p>";
         }
 
         $fileoptions = [

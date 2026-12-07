@@ -1,5 +1,10 @@
 # Change log for the Import question as new version question bank plugin
 
+## Changes in version 1.7
+
+* Export a category's editable questions with source identities for offline editing.
+* Import the edited XML as new versions, checking identities, permissions and stale versions.
+
 ## Changes in version 1.6
 
 * Added proper context handling during question import.
