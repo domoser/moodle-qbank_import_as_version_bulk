@@ -83,15 +83,20 @@ final class bulk_test extends \advanced_testcase {
         }
         foreach ($this->questions as $question) {
             $original = \question_bank::load_question($question->id);
-            $versions = $DB->get_records('question_versions', ['questionbankentryid' => $original->questionbankentryid],
-                'version');
+            $versions = $DB->get_records(
+                'question_versions',
+                ['questionbankentryid' => $original->questionbankentryid],
+                'version'
+            );
             $this->assertCount(2, $versions);
             $newversion = end($versions);
             $this->assertEquals(2, $newversion->version);
             $this->assertNotEquals($question->id, $newversion->questionid);
         }
-        $this->assertEquals(2, $DB->count_records('question_bank_entries',
-            ['questioncategoryid' => $this->category->id]));
+        $this->assertEquals(2, $DB->count_records(
+            'question_bank_entries',
+            ['questioncategoryid' => $this->category->id]
+        ));
         $this->assertTrue($DB->record_exists('question', ['name' => 'Renamed']));
     }
 
@@ -160,6 +165,8 @@ final class bulk_test extends \advanced_testcase {
     }
 
     /**
+     * Any invalid identity in the file stops the whole import.
+     *
      * @dataProvider invalid_files
      * @param string $change File corruption to apply.
      * @param string $error Expected error code.
@@ -170,21 +177,27 @@ final class bulk_test extends \advanced_testcase {
         $xml = bulk::export($this->category);
         if ($change === 'missing') {
             $index = 0;
-            $xml = preg_replace_callback('/<qbank_importasversionbulk_source[^>]*>[^<]*<\/qbank_importasversionbulk_source>/',
+            $xml = preg_replace_callback(
+                '/<qbank_importasversionbulk_source[^>]*>[^<]*<\/qbank_importasversionbulk_source>/',
                 static function ($match) use (&$index) {
                     return ++$index === 2 ? '' : $match[0];
-                }, $xml);
+                },
+                $xml
+            );
         } else if ($change === 'mismatch') {
             $xml = preg_replace('/(<qbank_importasversionbulk_source id=")\d+(")/', '${1}999999${2}', $xml, 1);
         } else if ($change === 'duplicate') {
             $first = null;
-            $xml = preg_replace_callback('/<qbank_importasversionbulk_source[^>]*>[^<]*<\/qbank_importasversionbulk_source>/',
+            $xml = preg_replace_callback(
+                '/<qbank_importasversionbulk_source[^>]*>[^<]*<\/qbank_importasversionbulk_source>/',
                 static function ($match) use (&$first) {
                     if ($first === null) {
                         $first = $match[0];
                     }
                     return $first;
-                }, $xml);
+                },
+                $xml
+            );
         } else if ($change === 'type') {
             $xml = preg_replace('/<question type="truefalse">/', '<question type="description">', $xml, 1);
         }
@@ -197,6 +210,11 @@ final class bulk_test extends \advanced_testcase {
         $this->assertEquals(2, $DB->count_records('question_versions'));
     }
 
+    /**
+     * Ways to corrupt the identities in an exported file.
+     *
+     * @return array Change and expected error code.
+     */
     public static function invalid_files(): array {
         return [
             ['missing', 'bulkmissingidentity'],

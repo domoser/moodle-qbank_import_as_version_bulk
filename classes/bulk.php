@@ -44,9 +44,11 @@ class bulk {
         $format->setCourse($COURSE);
         $output = '';
         foreach (get_questions_category($category, true, true, true, true) as $question) {
-            if ($question->qtype === 'random' ||
+            if (
+                $question->qtype === 'random' ||
                     $question->status === \core_question\local\bank\question_version_status::QUESTION_STATUS_HIDDEN ||
-                    !question_has_capability_on($question, 'view') || !question_has_capability_on($question, 'edit')) {
+                    !question_has_capability_on($question, 'view') || !question_has_capability_on($question, 'edit')
+            ) {
                 continue;
             }
             $original = question_bank::load_question($question->id);
@@ -62,10 +64,15 @@ class bulk {
             $identity = "\n    <qbank_importasversionbulk_source id=\"{$question->id}\">" .
                 htmlspecialchars($original->stamp, ENT_QUOTES | ENT_XML1, 'UTF-8') .
                 '</qbank_importasversionbulk_source>';
-            $xml = preg_replace_callback('/(<question\s+type="[^"]+">)/',
+            $xml = preg_replace_callback(
+                '/(<question\s+type="[^"]+">)/',
                 static function ($match) use ($identity) {
                     return $match[1] . $identity;
-                }, $xml, 1, $count);
+                },
+                $xml,
+                1,
+                $count
+            );
             if ($count !== 1) {
                 throw new \moodle_exception('bulkexporterror', 'qbank_importasversionbulk', '', $question->name);
             }
@@ -88,8 +95,14 @@ class bulk {
      * @param bool $skipunchanged Create no version for questions identical to their latest version.
      * @return array Results with name, category, result and unchanged for each question.
      */
-    public static function import(qformat_xml $format, string $filename, \stdClass $category,
-            bool $mergetags, bool $force, bool $skipunchanged = true): array {
+    public static function import(
+        qformat_xml $format,
+        string $filename,
+        \stdClass $category,
+        bool $mergetags,
+        bool $force,
+        bool $skipunchanged = true
+    ): array {
         global $DB;
 
         if (!is_readable($filename) || ($content = file_get_contents($filename)) === false || $content === '') {
@@ -112,8 +125,10 @@ class bulk {
             $sources = $node['#']['qbank_importasversionbulk_source'] ?? [];
             $id = $sources[0]['@']['id'] ?? '';
             $stamp = $sources[0]['#'] ?? '';
-            if (count($sources) !== 1 || !is_string($id) || !ctype_digit($id) || (int) $id <= 0 ||
-                    !is_string($stamp) || $stamp === '') {
+            if (
+                count($sources) !== 1 || !is_string($id) || !ctype_digit($id) || (int) $id <= 0 ||
+                    !is_string($stamp) || $stamp === ''
+            ) {
                 throw new \moodle_exception('bulkmissingidentity', 'qbank_importasversionbulk');
             }
             $record = $DB->get_record_sql(
@@ -125,9 +140,11 @@ class bulk {
                   WHERE q.id = :id',
                 ['id' => (int) $id]
             );
-            if (!$record || !hash_equals((string) $record->stamp, $stamp) ||
+            if (
+                !$record || !hash_equals((string) $record->stamp, $stamp) ||
                     !in_array($record->questioncategoryid, $categoryids) ||
-                    isset($seen[$record->questionbankentryid])) {
+                    isset($seen[$record->questionbankentryid])
+            ) {
                 throw new \moodle_exception('bulkidentityerror', 'qbank_importasversionbulk', '', $id);
             }
             $latest = $DB->get_field_sql(
@@ -214,8 +231,11 @@ class bulk {
         ob_start();
         try {
             $xml = $format->writequestion($data);
-            $saved = $xml ? $format->import_questions(xmlize('<quiz>' . $xml . '</quiz>', 0, 'UTF-8', true)
-                ['quiz']['#']['question']) : [];
+            $saved = [];
+            if ($xml) {
+                $savedxml = xmlize('<quiz>' . $xml . '</quiz>', 0, 'UTF-8', true);
+                $saved = $format->import_questions($savedxml['quiz']['#']['question']);
+            }
         } catch (\Throwable $e) {
             $saved = [];
         } finally {
@@ -287,8 +307,14 @@ class bulk {
         if (!$itemid) {
             return '';
         }
-        $files = get_file_storage()->get_area_files(\context_user::instance($USER->id)->id, 'user', 'draft',
-            $itemid, 'filepath, filename', false);
+        $files = get_file_storage()->get_area_files(
+            \context_user::instance($USER->id)->id,
+            'user',
+            'draft',
+            $itemid,
+            'filepath, filename',
+            false
+        );
         $list = [];
         foreach ($files as $file) {
             $list[] = $file->get_filepath() . $file->get_filename() . ':' . $file->get_contenthash();
@@ -315,8 +341,17 @@ class bulk {
      * @param bool $preview Only return the plan, save nothing.
      * @return array One row per question with name, idnumber, category, action and (after import) result.
      */
-    public static function import_by_idnumber(qformat_xml $format, string $filename, \stdClass $category,
-            array $contexts, \stdClass $course, bool $createnew, bool $mergetags, bool $force, bool $preview): array {
+    public static function import_by_idnumber(
+        qformat_xml $format,
+        string $filename,
+        \stdClass $category,
+        array $contexts,
+        \stdClass $course,
+        bool $createnew,
+        bool $mergetags,
+        bool $force,
+        bool $preview
+    ): array {
         global $DB;
 
         if (!is_readable($filename) || ($content = file_get_contents($filename)) === false || $content === '') {
@@ -345,8 +380,12 @@ class bulk {
             throw new \moodle_exception('bulkbadxml', 'qbank_importasversionbulk', '', '');
         }
 
-        $categoryids = $DB->get_fieldset_select('question_categories', 'id', 'contextid = :contextid',
-            ['contextid' => $category->contextid]);
+        $categoryids = $DB->get_fieldset_select(
+            'question_categories',
+            'id',
+            'contextid = :contextid',
+            ['contextid' => $category->contextid]
+        );
         [$insql, $inparams] = $DB->get_in_or_equal($categoryids, SQL_PARAMS_NAMED);
 
         $rows = [];
@@ -374,9 +413,11 @@ class bulk {
                     throw new \moodle_exception('bulkidnumberduplicate', 'qbank_importasversionbulk', '', $idnumber);
                 }
                 $seen[$idnumber] = true;
-                $entries = $DB->get_records_select('question_bank_entries',
+                $entries = $DB->get_records_select(
+                    'question_bank_entries',
                     "idnumber = :idnumber AND questioncategoryid $insql",
-                    ['idnumber' => $idnumber] + $inparams);
+                    ['idnumber' => $idnumber] + $inparams
+                );
                 if (count($entries) > 1) {
                     throw new \moodle_exception('bulkidnumberambiguous', 'qbank_importasversionbulk', '', $idnumber);
                 }
@@ -387,7 +428,10 @@ class bulk {
                 $latestid = $DB->get_field_sql(
                     'SELECT questionid FROM {question_versions}
                       WHERE questionbankentryid = :entry
-                   ORDER BY version DESC', ['entry' => $entry->id], IGNORE_MULTIPLE);
+                   ORDER BY version DESC',
+                    ['entry' => $entry->id],
+                    IGNORE_MULTIPLE
+                );
                 $question = question_bank::load_question($latestid);
                 question_require_capability_on($question, 'edit');
                 if ($parsed->qtype !== $question->qtype->name()) {
@@ -398,15 +442,23 @@ class bulk {
                     foreach ($parsed->fraction as $i => $fraction) {
                         $grade = match_grade_options(question_bank::fraction_options_full(), $fraction, 'error');
                         if ($grade === false) {
-                            throw new \moodle_exception('bulkidnumberparseerror', 'qbank_importasversionbulk', '',
-                                $parsed->name);
+                            throw new \moodle_exception(
+                                'bulkidnumberparseerror',
+                                'qbank_importasversionbulk',
+                                '',
+                                $parsed->name
+                            );
                         }
                         $parsed->fraction[$i] = $grade;
                     }
                 }
                 $row['action'] = self::is_unchanged($format, $latestid, $parsed) ? 'unchanged' : 'version';
-                $row['category'] = $DB->get_field('question_categories', 'name',
-                    ['id' => $entry->questioncategoryid], MUST_EXIST);
+                $row['category'] = $DB->get_field(
+                    'question_categories',
+                    'name',
+                    ['id' => $entry->questioncategoryid],
+                    MUST_EXIST
+                );
                 $row['question'] = $question;
                 $row['parsed'] = $parsed;
             } else if ($createnew) {
@@ -434,8 +486,14 @@ class bulk {
         // New versions of matched questions.
         foreach ($rows as $i => $row) {
             if ($row['action'] === 'version') {
-                $rows[$i]['result'] = importer::import_parsed_question($format, $row['question'], $row['parsed'],
-                    $mergetags, $force, true);
+                $rows[$i]['result'] = importer::import_parsed_question(
+                    $format,
+                    $row['question'],
+                    $row['parsed'],
+                    $mergetags,
+                    $force,
+                    true
+                );
             }
         }
 
@@ -475,7 +533,9 @@ class bulk {
                            FROM {question_versions} qv
                            JOIN {question_bank_entries} qbe ON qbe.id = qv.questionbankentryid
                            JOIN {question_categories} qc ON qc.id = qbe.questioncategoryid
-                          WHERE qv.questionid = :id', ['id' => $questionid]);
+                          WHERE qv.questionid = :id',
+                        ['id' => $questionid]
+                    );
                 } else {
                     $result->error = trim(html_to_text($output, 0, false)) ?:
                         get_string('unknownerror', 'qbank_importasversionbulk');

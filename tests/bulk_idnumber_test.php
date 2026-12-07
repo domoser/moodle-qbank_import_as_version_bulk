@@ -101,8 +101,17 @@ XML;
         $format->setCourse($this->course);
         $format->setContexts([$this->context]);
         $this->assertTrue($format->importpreprocess());
-        return bulk::import_by_idnumber($format, $file, $this->category, [$this->context], $this->course,
-            $createnew, false, false, $preview);
+        return bulk::import_by_idnumber(
+            $format,
+            $file,
+            $this->category,
+            [$this->context],
+            $this->course,
+            $createnew,
+            false,
+            false,
+            $preview
+        );
     }
 
     /**
@@ -119,7 +128,9 @@ XML;
                JOIN {question_versions} qv ON qv.questionbankentryid = qbe.id
                JOIN {question} q ON q.id = qv.questionid
               WHERE qbe.idnumber = :idnumber
-           ORDER BY qv.version', ['idnumber' => $idnumber]));
+           ORDER BY qv.version',
+            ['idnumber' => $idnumber]
+        ));
     }
 
     public function test_matching_idnumber_creates_new_version_in_existing_category(): void {
@@ -166,8 +177,10 @@ XML;
     }
 
     public function test_unmatched_questions_can_be_skipped(): void {
-        $rows = $this->import(self::shortanswer('New A', 'B_T2_4.6.3-F06') . self::shortanswer('Brand new', 'X-1'),
-            false);
+        $rows = $this->import(
+            self::shortanswer('New A', 'B_T2_4.6.3-F06') . self::shortanswer('Brand new', 'X-1'),
+            false
+        );
         $this->assertSame(['version', 'skip'], array_column($rows, 'action'));
         $this->assertCount(0, $this->versions('X-1'));
         $this->assertCount(2, $this->versions('B_T2_4.6.3-F06'));
@@ -176,8 +189,11 @@ XML;
     public function test_preview_saves_nothing(): void {
         global $DB;
         $before = $DB->count_records('question');
-        $rows = $this->import(self::shortanswer('New A', 'B_T2_4.6.3-F06') . self::shortanswer('Brand new', 'X-1'),
-            true, true);
+        $rows = $this->import(
+            self::shortanswer('New A', 'B_T2_4.6.3-F06') . self::shortanswer('Brand new', 'X-1'),
+            true,
+            true
+        );
         $this->assertSame(['version', 'new'], array_column($rows, 'action'));
         $this->assertArrayNotHasKey('result', $rows[0]);
         $this->assertSame($before, $DB->count_records('question'));
@@ -252,11 +268,17 @@ XML;
         $this->import($xml);
         $rows = $this->import(str_replace('<text>42</text>', '<text>43</text>', $xml), true, true);
         $this->assertSame('version', $rows[0]['action']);
-        $rows = $this->import(str_replace('<defaultgrade>1</defaultgrade>', '<defaultgrade>2</defaultgrade>', $xml),
-            true, true);
+        $rows = $this->import(
+            str_replace('<defaultgrade>1</defaultgrade>', '<defaultgrade>2</defaultgrade>', $xml),
+            true,
+            true
+        );
         $this->assertSame('version', $rows[0]['action']);
-        $rows = $this->import(str_replace('<defaultgrade>1</defaultgrade>', '<defaultgrade>1.0000000</defaultgrade>',
-            $xml), true, true);
+        $rows = $this->import(str_replace(
+            '<defaultgrade>1</defaultgrade>',
+            '<defaultgrade>1.0000000</defaultgrade>',
+            $xml
+        ), true, true);
         $this->assertSame('unchanged', $rows[0]['action']);
     }
 }

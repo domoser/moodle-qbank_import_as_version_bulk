@@ -56,11 +56,18 @@ class bulk_idnumber_form extends import_form {
         $mform->setType('returnurl', PARAM_LOCALURL);
 
         $buttonarray = [];
-        $buttonarray[] = $mform->createElement('submit', 'previewbutton', get_string('bulkidnumberpreview', 'qbank_importasversionbulk'));
+        $buttonarray[] = $mform->createElement(
+            'submit',
+            'previewbutton',
+            get_string('bulkidnumberpreview', 'qbank_importasversionbulk')
+        );
         $buttonarray[] = $mform->createElement('submit', 'importbutton', get_string('import'));
         if (\core_tag_tag::is_enabled('core_question', 'question')) {
-            $buttonarray[] = $mform->createElement('submit', 'mergetagsbutton',
-                get_string('importandmergetags', 'qbank_importasversionbulk'));
+            $buttonarray[] = $mform->createElement(
+                'submit',
+                'mergetagsbutton',
+                get_string('importandmergetags', 'qbank_importasversionbulk')
+            );
         }
         $buttonarray[] = $mform->createElement('cancel');
         $mform->addGroup($buttonarray, 'idnumberbuttonar', '', [' '], false);

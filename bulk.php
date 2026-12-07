@@ -123,8 +123,17 @@ if ($iddata = $idform->get_data()) {
     }
     $importcontexts = (new core_question\local\bank\question_edit_contexts($pagecontext))
         ->having_one_edit_tab_cap('import');
-    $idrows = bulk::import_by_idnumber($format, $file, $category, $importcontexts, $COURSE,
-        !empty($iddata->createnew), isset($iddata->mergetagsbutton), !empty($iddata->force), $idpreview);
+    $idrows = bulk::import_by_idnumber(
+        $format,
+        $file,
+        $category,
+        $importcontexts,
+        $COURSE,
+        !empty($iddata->createnew),
+        isset($iddata->mergetagsbutton),
+        !empty($iddata->force),
+        $idpreview
+    );
     if (!$idpreview && !$format->importpostprocess()) {
         throw new moodle_exception('cannotimport', 'question');
     }
@@ -202,8 +211,10 @@ if ($idrows !== null) {
     $table->attributes['class'] = 'generaltable';
     foreach ($idrows as $row) {
         $details = '';
-        $status = get_string('bulkidnumberaction' . $row['action'] . ($idpreview ? 'preview' : ''),
-            'qbank_importasversionbulk');
+        $status = get_string(
+            'bulkidnumberaction' . $row['action'] . ($idpreview ? 'preview' : ''),
+            'qbank_importasversionbulk'
+        );
         $result = $row['result'] ?? null;
         if (!empty($result->error)) {
             $counts['failed']++;
@@ -220,8 +231,11 @@ if ($idrows !== null) {
             $status, $details];
     }
     echo $OUTPUT->notification(
-        get_string($idpreview ? 'bulkidnumbersummarypreview' : 'bulkidnumbersummary', 'qbank_importasversionbulk',
-            (object) $counts),
+        get_string(
+            $idpreview ? 'bulkidnumbersummarypreview' : 'bulkidnumbersummary',
+            'qbank_importasversionbulk',
+            (object) $counts
+        ),
         $idpreview ? \core\output\notification::NOTIFY_INFO :
             ($counts['failed'] ? \core\output\notification::NOTIFY_WARNING : \core\output\notification::NOTIFY_SUCCESS)
     );
