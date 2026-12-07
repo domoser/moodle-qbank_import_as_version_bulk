@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
-namespace qbank_importasversion;
+namespace qbank_importasversionbulk;
 
 use moodle_url;
 
@@ -23,31 +23,31 @@ if (!class_exists('\core_question\local\bank\question_action_base')) {
     // Moodle up to 4.2.x.
     class_alias(
         '\core_question\local\bank\menu_action_column_base',
-        'qbank_importasversion\qbank_importasversion_column_parent_class'
+        'qbank_importasversionbulk\qbank_importasversionbulk_column_parent_class'
     );
 } else {
     // Moodle 4.3+.
     class_alias(
         '\core_question\local\bank\question_action_base',
-        'qbank_importasversion\qbank_importasversion_column_parent_class'
+        'qbank_importasversionbulk\qbank_importasversionbulk_column_parent_class'
     );
 }
 
 /**
  * Action to import a question from a file as a new version of an existing question.
  *
- * @package   qbank_importasversion
+ * @package   qbank_importasversionbulk
  * @copyright 2023 MootDACH DevCamp
  * @license   http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
-class import_as_version_action_column extends qbank_importasversion_column_parent_class {
+class import_as_version_action_column extends qbank_importasversionbulk_column_parent_class {
     /** @var string store the value of the name lang string for performance. */
     protected $actionname;
 
     #[\Override]
     public function init(): void {
         parent::init();
-        $this->actionname = get_string('importasversion', 'qbank_importasversion');
+        $this->actionname = get_string('importasversionbulk', 'qbank_importasversionbulk');
     }
 
     /**
@@ -56,7 +56,7 @@ class import_as_version_action_column extends qbank_importasversion_column_paren
      * @return string The name of this plugin
      */
     public function get_name(): string {
-        return 'importasversion';
+        return 'importasversionbulk';
     }
 
     #[\Override]
@@ -89,7 +89,7 @@ class import_as_version_action_column extends qbank_importasversion_column_paren
         }
 
         return [
-            new moodle_url('/question/bank/importasversion/import.php', $params),
+            new moodle_url('/question/bank/importasversionbulk/import.php', $params),
             't/restore',
             $this->actionname,
         ];

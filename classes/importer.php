@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
-namespace qbank_importasversion;
+namespace qbank_importasversionbulk;
 
 use context;
 use context_course;
@@ -22,7 +22,7 @@ use core_question\local\bank\question_version_status;
 use core_tag_tag;
 use core_text;
 use exception;
-use qbank_importasversion\event\question_version_imported;
+use qbank_importasversionbulk\event\question_version_imported;
 use qformat_xml;
 use question_bank;
 use question_definition;
@@ -35,7 +35,7 @@ require_once($CFG->dirroot . '/question/format/xml/format.php');
 /**
  * Information about which features are provided by this plugin.
  *
- * @package   qbank_importasversion
+ * @package   qbank_importasversionbulk
  * @copyright 2023 MootDACH DevCamp
  * @license   http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -62,11 +62,8 @@ class importer extends qformat_xml {
         bool $force = true,
         bool $draftonnotice = false
     ) {
-        global $USER, $DB;
-
-        $context = context::instance_by_id($question->contextid);
         $contexts = $qformat->contexts ?? [];
-        $contexts[] = $context;
+        $contexts[] = context::instance_by_id($question->contextid);
         $qformat->setContexts($contexts);
 
         // STAGE 1: Parse the file.
@@ -86,22 +83,43 @@ class importer extends qformat_xml {
         // Check if there's only one question in the file -- remove this once we do batch processing!
         if (count($importedquestions) != 1) {
             $result = new stdClass();
-            $result->error = get_string('toomanyquestionsinfile', 'qbank_importasversion');
+            $result->error = get_string('toomanyquestionsinfile', 'qbank_importasversionbulk');
             return $result;
         }
 
-        // Count number of questions processed.
-        $count = 0;
+        return self::import_parsed_question($qformat, $question, $importedquestions[0], $mergetags, $force, $draftonnotice);
+    }
 
-        // For now, single question.
-        $importedquestion = $importedquestions[0];
+    /**
+     * Save an already parsed question as a new version.
+     *
+     * @param qformat_xml $qformat Import format.
+     * @param question_definition $question Existing question.
+     * @param stdClass $importedquestion Parsed question.
+     * @param bool $mergetags Merge existing tags.
+     * @param bool $force Allow notices.
+     * @param bool $draftonnotice Save warnings as draft.
+     * @return object|bool Import result.
+     */
+    public static function import_parsed_question(
+        qformat_xml $qformat,
+        question_definition $question,
+        stdClass $importedquestion,
+        bool $mergetags = false,
+        bool $force = true,
+        bool $draftonnotice = false
+    ) {
+        global $USER, $DB;
+
+        $context = context::instance_by_id($question->contextid);
+        $contexts = $qformat->contexts ?? [];
+        $contexts[] = $context;
+        $qformat->setContexts($contexts);
 
         $transaction = $DB->start_delegated_transaction();
 
-        $count++;
-
         if ($qformat->displayprogress) {
-            echo "<hr /><p><b>{$count}</b>. " . $qformat->format_question_text($question) . "</p>";
+            echo "<hr /><p><b>1</b>. " . $qformat->format_question_text($question) . "</p>";
         }
 
         $fileoptions = [
@@ -236,7 +254,7 @@ class importer extends qformat_xml {
         // Treat a false save result as an error before the transaction can commit, including in force mode.
         if ($result === false) {
             $result = new stdClass();
-            $result->error = get_string('unknownerror', 'qbank_importasversion');
+            $result->error = get_string('unknownerror', 'qbank_importasversionbulk');
         }
 
         if (core_tag_tag::is_enabled('core_question', 'question')) {
@@ -270,7 +288,7 @@ class importer extends qformat_xml {
                 question_version_status::QUESTION_STATUS_DRAFT,
                 ['id' => $questionversion->id]
             );
-            $result->notice = get_string('importedwithwarningsasdraft', 'qbank_importasversion') . '<br>' . $result->notice;
+            $result->notice = get_string('importedwithwarningsasdraft', 'qbank_importasversionbulk') . '<br>' . $result->notice;
         }
 
         question_version_imported::create([

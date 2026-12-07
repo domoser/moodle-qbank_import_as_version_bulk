@@ -17,15 +17,15 @@
 /**
  * Plugin version and other meta-data are defined here.
  *
- * @package   qbank_importasversion
+ * @package   qbank_importasversionbulk
  * @copyright 2023 MootDACH DevCamp
  * @license   https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
 defined('MOODLE_INTERNAL') || die();
 
-$plugin->component = 'qbank_importasversion';
-$plugin->release = '1.6.0 for Moodle 4.0+';
-$plugin->version = 2026110300;
+$plugin->component = 'qbank_importasversionbulk';
+$plugin->release = '1.0.0 (based on qbank_importasversion 1.6.0) for Moodle 4.0+';
+$plugin->version = 2026120700;
 $plugin->requires = 2022041900;
-$plugin->maturity = MATURITY_STABLE;
+$plugin->maturity = MATURITY_BETA;

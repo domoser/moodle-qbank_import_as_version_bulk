@@ -1,5 +1,14 @@
 # Change log for the Import question as new version question bank plugin
 
+## qbank_importasversionbulk 1.0.0 (fork of qbank_importasversion 1.6.0)
+
+* New component name qbank_importasversionbulk, so the fork can be installed next to the original plugin.
+* Export a category's editable questions with source identities for offline editing.
+* Import the edited XML as new versions, checking identities, permissions and stale versions.
+* Questions identical to their latest version get no new version, in both import ways.
+* Import any Moodle XML file, matching questions by ID number: matches get a new version, other questions are
+  created as new questions (or skipped), with a preview and a German translation.
+
 ## Changes in version 1.6
 
 * Added proper context handling during question import.

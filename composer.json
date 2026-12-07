@@ -1,5 +1,5 @@
 {
-	"name": "anst-i/moodle-qbank_importasversion",
+	"name": "domoser/moodle-qbank_importasversionbulk",
 	"description": "A Moodle question bank plugin to import a single question from a Moodle XML file as a new version of an existing question, rather than a separate question",
 	"type": "moodle-qbank",
 	"require": {
