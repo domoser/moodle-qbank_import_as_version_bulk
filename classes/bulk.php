@@ -21,6 +21,7 @@ use question_bank;
 
 defined('MOODLE_INTERNAL') || die();
 
+require_once($CFG->libdir . '/xmlize.php');
 require_once($CFG->dirroot . '/question/format/xml/format.php');
 
 /**

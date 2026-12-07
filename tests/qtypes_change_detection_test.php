@@ -19,6 +19,7 @@ namespace qbank_importasversionbulk;
 defined('MOODLE_INTERNAL') || die();
 global $CFG;
 require_once($CFG->dirroot . '/question/editlib.php');
+require_once($CFG->libdir . '/xmlize.php');
 require_once($CFG->dirroot . '/question/format/xml/format.php');
 
 /**
@@ -153,8 +154,15 @@ final class qtypes_change_detection_test extends \advanced_testcase {
         $this->context = \context_course::instance($this->course->id);
         $generator = $this->getDataGenerator()->get_plugin_generator('core_question');
         $this->category = $generator->create_question_category(['contextid' => $this->context->id]);
-        $question = $generator->create_question($qtype, $which, ['category' => $this->category->id, 'idnumber' => 'Q1']);
-        $xml = $this->export($question->id);
+        try {
+            $question = $generator->create_question($qtype, $which, ['category' => $this->category->id, 'idnumber' => 'Q1']);
+            $xml = $this->export($question->id);
+            $this->parse($xml);
+        } catch (\Throwable $e) {
+            // Older Moodle versions lack some test questions, or cannot read their own XML export of them.
+            $this->markTestSkipped("No test question of type {$qtype} that Moodle's XML format can export and import: " .
+                $e->getMessage());
+        }
 
         $this->assertSame('unchanged', $this->import($xml, true)[0]['action']);
 
