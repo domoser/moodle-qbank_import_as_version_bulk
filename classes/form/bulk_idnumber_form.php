@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
-namespace qbank_importasversion\form;
+namespace qbank_importasversionbulk\form;
 
 defined('MOODLE_INTERNAL') || die();
 
@@ -23,7 +23,7 @@ require_once($CFG->libdir . '/formslib.php');
 /**
  * Form to import any Moodle XML file, matching questions by ID number.
  *
- * @package    qbank_importasversion
+ * @package    qbank_importasversionbulk
  * @copyright  2026 Moodle contributors
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -32,19 +32,19 @@ class bulk_idnumber_form extends import_form {
     protected function definition() {
         $mform = $this->_form;
 
-        $mform->addElement('header', 'idnumberheader', get_string('bulkidnumberheader', 'qbank_importasversion'));
-        $mform->addElement('static', 'idnumberinfo', '', get_string('bulkidnumberinfo', 'qbank_importasversion'));
+        $mform->addElement('header', 'idnumberheader', get_string('bulkidnumberheader', 'qbank_importasversionbulk'));
+        $mform->addElement('static', 'idnumberinfo', '', get_string('bulkidnumberinfo', 'qbank_importasversionbulk'));
 
         $mform->addElement('filepicker', 'idnumberfile', get_string('import'), null, ['accepted_types' => '.xml']);
         $mform->addRule('idnumberfile', null, 'required', null, 'client');
 
-        $mform->addElement('advcheckbox', 'createnew', get_string('bulkidnumbercreatenew', 'qbank_importasversion'));
-        $mform->addHelpButton('createnew', 'bulkidnumbercreatenew', 'qbank_importasversion');
+        $mform->addElement('advcheckbox', 'createnew', get_string('bulkidnumbercreatenew', 'qbank_importasversionbulk'));
+        $mform->addHelpButton('createnew', 'bulkidnumbercreatenew', 'qbank_importasversionbulk');
         $mform->setDefault('createnew', 1);
         $mform->setType('createnew', PARAM_BOOL);
 
-        $mform->addElement('advcheckbox', 'force', get_string('forceimport', 'qbank_importasversion'));
-        $mform->addHelpButton('force', 'forceimport', 'qbank_importasversion');
+        $mform->addElement('advcheckbox', 'force', get_string('forceimport', 'qbank_importasversionbulk'));
+        $mform->addHelpButton('force', 'forceimport', 'qbank_importasversionbulk');
         $mform->setDefault('force', 0);
         $mform->setType('force', PARAM_BOOL);
 
@@ -56,11 +56,11 @@ class bulk_idnumber_form extends import_form {
         $mform->setType('returnurl', PARAM_LOCALURL);
 
         $buttonarray = [];
-        $buttonarray[] = $mform->createElement('submit', 'previewbutton', get_string('bulkidnumberpreview', 'qbank_importasversion'));
+        $buttonarray[] = $mform->createElement('submit', 'previewbutton', get_string('bulkidnumberpreview', 'qbank_importasversionbulk'));
         $buttonarray[] = $mform->createElement('submit', 'importbutton', get_string('import'));
         if (\core_tag_tag::is_enabled('core_question', 'question')) {
             $buttonarray[] = $mform->createElement('submit', 'mergetagsbutton',
-                get_string('importandmergetags', 'qbank_importasversion'));
+                get_string('importandmergetags', 'qbank_importasversionbulk'));
         }
         $buttonarray[] = $mform->createElement('cancel');
         $mform->addGroup($buttonarray, 'idnumberbuttonar', '', [' '], false);

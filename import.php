@@ -17,19 +17,19 @@
 /**
  * Displays and handles the form for importing a question as a new version of an existing one.
  *
- * @package   qbank_importasversion
+ * @package   qbank_importasversionbulk
  * @copyright 2023 MootDACH DevCamp
  * @license   http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-use qbank_importasversion\form\import_form;
+use qbank_importasversionbulk\form\import_form;
 
 require_once(__DIR__ . '/../../../config.php');
 require_once($CFG->dirroot . '/question/editlib.php');
 require_once($CFG->dirroot . '/question/format.php');
 require_once(__DIR__ . '/classes/importer.php');
 
-core_question\local\bank\helper::require_plugin_enabled('qbank_importasversion');
+core_question\local\bank\helper::require_plugin_enabled('qbank_importasversionbulk');
 
 // Get and validate question id.
 $id = required_param('id', PARAM_INT);
@@ -56,7 +56,7 @@ if ($cmid = optional_param('cmid', 0, PARAM_INT)) {
     $context = context_course::instance($courseid);
     $urlparams['courseid'] = $courseid;
 }
-$thispageurl = new moodle_url('/question/bank/importasversion/import.php', $urlparams);
+$thispageurl = new moodle_url('/question/bank/importasversionbulk/import.php', $urlparams);
 $PAGE->set_url($thispageurl);
 
 // Update returnurl now that we know the context we are in.
@@ -69,7 +69,7 @@ question_require_capability_on($question, 'edit');
 // Page header.
 $title = get_string(
     'importnewversionofx',
-    'qbank_importasversion',
+    'qbank_importasversionbulk',
     format_string($question->name, true, ['context' => $context])
 );
 $PAGE->set_title($title);
@@ -116,7 +116,7 @@ if ($fromform = $importform->get_data()) {
         throw new moodle_exception('cannotimport', '', $thispageurl->out());
     }
 
-    $result = qbank_importasversion\importer::import_file(
+    $result = qbank_importasversionbulk\importer::import_file(
         $qformat,
         $question,
         $importfile,
@@ -133,21 +133,21 @@ if ($fromform = $importform->get_data()) {
     if (!empty($result->error)) {
         redirect($returnurl, get_string(
             'questionimportfailed',
-            'qbank_importasversion',
+            'qbank_importasversionbulk',
             ['name' => format_string($question->name),
             'error' => format_string($result->error)]
         ), null, \core\output\notification::NOTIFY_ERROR);
     } else if (!empty($result->notice)) {
         redirect($returnurl, get_string(
             'questionimportedwithwarnings',
-            'qbank_importasversion',
+            'qbank_importasversionbulk',
             ['name' => format_string($question->name),
             'notice' => format_string($result->notice)]
         ), null, \core\output\notification::NOTIFY_WARNING);
     } else {
         redirect($returnurl, get_string(
             'questionimportedasversion',
-            'qbank_importasversion',
+            'qbank_importasversionbulk',
             format_string($question->name)
         ), null, \core\output\notification::NOTIFY_INFO);
     }
@@ -159,8 +159,8 @@ echo $OUTPUT->header();
 
 echo $OUTPUT->heading($title);
 
-$bulkurl = new moodle_url('/question/bank/importasversion/bulk.php', $urlparams);
-echo $OUTPUT->single_button($bulkurl, get_string('bulkopen', 'qbank_importasversion'), 'get');
+$bulkurl = new moodle_url('/question/bank/importasversionbulk/bulk.php', $urlparams);
+echo $OUTPUT->single_button($bulkurl, get_string('bulkopen', 'qbank_importasversionbulk'), 'get');
 
 $importform->display();
 

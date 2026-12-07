@@ -17,7 +17,7 @@
 /**
  * Plugin strings are defined here.
  *
- * @package   qbank_importasversion
+ * @package   qbank_importasversionbulk
  * @category  string
  * @copyright 2023 MootDACH DevCamp
  * @license   https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
@@ -68,12 +68,12 @@ $string['event:question_version_imported'] = 'Question version imported';
 $string['forceimport'] = 'Import with warnings as Draft';
 $string['forceimport_help'] = 'By default, question-type save warnings stop this upload. Enable this option to retain a version with warnings as Draft for review or repair, leaving existing versions unchanged. Imports without warnings are still saved as Ready. Save errors cannot be overridden.';
 $string['importandmergetags'] = 'Import and merge tags';
-$string['importasversion'] = 'Import a new version';
-$string['importasversion_help'] = 'Imports a question from a file but creates a new version of an existing question';
+$string['importasversionbulk'] = 'Import a new version';
+$string['importasversionbulk_help'] = 'Imports a question from a file but creates a new version of an existing question';
 $string['importedwithwarningsasdraft'] = 'The new version was imported as Draft for review or repair.';
 $string['importerror'] = 'Error while importing the file';
 $string['importnewversionofx'] = 'Import a new version of question {$a}';
-$string['pluginname'] = 'Import question as new version';
+$string['pluginname'] = 'Import questions as new versions (bulk, ID number)';
 $string['privacy:metadata'] = 'The Import question as new version question bank plugin does not store any personal data.';
 $string['questionimportedasversion'] = 'New version of question \'{$a}\' imported successfully.';
 $string['questionimportedwithwarnings'] = 'New version of question \'{$a->name}\' imported successfully. However, an issue was raised: {$a->notice}';

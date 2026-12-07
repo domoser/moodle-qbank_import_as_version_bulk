@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
-namespace qbank_importasversion;
+namespace qbank_importasversionbulk;
 
 use core_question\local\bank\plugin_features_base;
 use core_question\local\bank\view;
@@ -22,7 +22,7 @@ use core_question\local\bank\view;
 /**
  * Information about which features are provided by this plugin.
  *
- * @package   qbank_importasversion
+ * @package   qbank_importasversionbulk
  * @copyright 2023 MootDACH DevCamp
  * @license   http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */

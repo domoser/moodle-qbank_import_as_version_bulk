@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
-namespace qbank_importasversion\event;
+namespace qbank_importasversionbulk\event;
 
 use core\event\base;
 use core\event\question_base;
@@ -30,7 +30,7 @@ use core\event\question_base;
  *      - int version: the version number of the new version that was created.
  * }
  *
- * @package   qbank_importasversion
+ * @package   qbank_importasversionbulk
  * @category  event
  * @copyright 2023 MootDACH DevCamp
  * @license   http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
@@ -55,7 +55,7 @@ class question_version_imported extends question_base {
 
     #[\Override]
     public static function get_name() {
-        return get_string('event:question_version_imported', 'qbank_importasversion');
+        return get_string('event:question_version_imported', 'qbank_importasversionbulk');
     }
 
     #[\Override]

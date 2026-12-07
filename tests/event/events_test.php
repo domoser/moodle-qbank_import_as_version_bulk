@@ -14,18 +14,18 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
-namespace qbank_importasversion\event;
+namespace qbank_importasversionbulk\event;
 
 use context_course;
 
 /**
  * Events tests.
  *
- * @package   qbank_importasversion
+ * @package   qbank_importasversionbulk
  * @category  test
  * @copyright 2023 MootDACH DevCamp
  * @license   http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
- * @covers    \qbank_importasversion\event\question_version_imported
+ * @covers    \qbank_importasversionbulk\event\question_version_imported
  */
 final class events_test extends \advanced_testcase {
     public function test_imported_is_logged(): void {

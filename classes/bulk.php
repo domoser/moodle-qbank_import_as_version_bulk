@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
-namespace qbank_importasversion;
+namespace qbank_importasversionbulk;
 
 use qformat_xml;
 use question_bank;
@@ -26,7 +26,7 @@ require_once($CFG->dirroot . '/question/format/xml/format.php');
 /**
  * Export and import a category's questions with their original version identity.
  *
- * @package qbank_importasversion
+ * @package qbank_importasversionbulk
  * @copyright 2026 Moodle contributors
  * @license http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -51,28 +51,28 @@ class bulk {
             }
             $original = question_bank::load_question($question->id);
             if (empty($original->stamp)) {
-                throw new \moodle_exception('bulkidentityerror', 'qbank_importasversion', '', $question->name);
+                throw new \moodle_exception('bulkidentityerror', 'qbank_importasversionbulk', '', $question->name);
             }
             $question->contextid = $DB->get_field('question_categories', 'contextid', ['id' => $question->category]);
             $question->idnumber = $original->idnumber;
             $xml = $format->writequestion($question);
             if ($xml === null || $xml === '') {
-                throw new \moodle_exception('bulkexporterror', 'qbank_importasversion', '', $question->name);
+                throw new \moodle_exception('bulkexporterror', 'qbank_importasversionbulk', '', $question->name);
             }
-            $identity = "\n    <qbank_importasversion_source id=\"{$question->id}\">" .
+            $identity = "\n    <qbank_importasversionbulk_source id=\"{$question->id}\">" .
                 htmlspecialchars($original->stamp, ENT_QUOTES | ENT_XML1, 'UTF-8') .
-                '</qbank_importasversion_source>';
+                '</qbank_importasversionbulk_source>';
             $xml = preg_replace_callback('/(<question\s+type="[^"]+">)/',
                 static function ($match) use ($identity) {
                     return $match[1] . $identity;
                 }, $xml, 1, $count);
             if ($count !== 1) {
-                throw new \moodle_exception('bulkexporterror', 'qbank_importasversion', '', $question->name);
+                throw new \moodle_exception('bulkexporterror', 'qbank_importasversionbulk', '', $question->name);
             }
             $output .= $xml . "\n";
         }
         if ($output === '') {
-            throw new \moodle_exception('bulkemptyexport', 'qbank_importasversion');
+            throw new \moodle_exception('bulkemptyexport', 'qbank_importasversionbulk');
         }
         return "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<quiz>\n" . $output . "</quiz>\n";
     }
@@ -98,7 +98,7 @@ class bulk {
         try {
             $xml = xmlize(\core_text::trim_utf8_bom($content), 0, 'UTF-8', true);
         } catch (\xml_format_exception $e) {
-            throw new \moodle_exception('bulkbadxml', 'qbank_importasversion', '', $e->getMessage());
+            throw new \moodle_exception('bulkbadxml', 'qbank_importasversionbulk', '', $e->getMessage());
         }
         $nodes = $xml['quiz']['#']['question'] ?? [];
         if (!$nodes) {
@@ -109,12 +109,12 @@ class bulk {
         $items = [];
         $seen = [];
         foreach ($nodes as $node) {
-            $sources = $node['#']['qbank_importasversion_source'] ?? [];
+            $sources = $node['#']['qbank_importasversionbulk_source'] ?? [];
             $id = $sources[0]['@']['id'] ?? '';
             $stamp = $sources[0]['#'] ?? '';
             if (count($sources) !== 1 || !is_string($id) || !ctype_digit($id) || (int) $id <= 0 ||
                     !is_string($stamp) || $stamp === '') {
-                throw new \moodle_exception('bulkmissingidentity', 'qbank_importasversion');
+                throw new \moodle_exception('bulkmissingidentity', 'qbank_importasversionbulk');
             }
             $record = $DB->get_record_sql(
                 'SELECT q.id, q.stamp, q.qtype, qv.questionbankentryid, qv.version,
@@ -128,26 +128,26 @@ class bulk {
             if (!$record || !hash_equals((string) $record->stamp, $stamp) ||
                     !in_array($record->questioncategoryid, $categoryids) ||
                     isset($seen[$record->questionbankentryid])) {
-                throw new \moodle_exception('bulkidentityerror', 'qbank_importasversion', '', $id);
+                throw new \moodle_exception('bulkidentityerror', 'qbank_importasversionbulk', '', $id);
             }
             $latest = $DB->get_field_sql(
                 'SELECT MAX(version) FROM {question_versions} WHERE questionbankentryid = :entry',
                 ['entry' => $record->questionbankentryid]
             );
             if ((int) $latest !== (int) $record->version) {
-                throw new \moodle_exception('bulkstale', 'qbank_importasversion', '', $id);
+                throw new \moodle_exception('bulkstale', 'qbank_importasversionbulk', '', $id);
             }
             $question = question_bank::load_question($record->id);
             question_require_capability_on($question, 'edit');
             $parsed = $format->import_questions([$node]);
             if (count($parsed) !== 1 || $format->importerrors || ($parsed[0]->qtype ?? '') !== $record->qtype) {
-                throw new \moodle_exception('bulkparseerror', 'qbank_importasversion', '', $id);
+                throw new \moodle_exception('bulkparseerror', 'qbank_importasversionbulk', '', $id);
             }
             if (!empty($parsed[0]->fraction) && is_array($parsed[0]->fraction)) {
                 foreach ($parsed[0]->fraction as $index => $fraction) {
                     $grade = match_grade_options(question_bank::fraction_options_full(), $fraction, 'error');
                     if ($grade === false) {
-                        throw new \moodle_exception('bulkparseerror', 'qbank_importasversion', '', $id);
+                        throw new \moodle_exception('bulkparseerror', 'qbank_importasversionbulk', '', $id);
                     }
                     $parsed[0]->fraction[$index] = $grade;
                 }
@@ -326,14 +326,14 @@ class bulk {
         try {
             $xml = xmlize($content, 0, 'UTF-8', true);
         } catch (\xml_format_exception $e) {
-            throw new \moodle_exception('bulkbadxml', 'qbank_importasversion', '', $e->getMessage());
+            throw new \moodle_exception('bulkbadxml', 'qbank_importasversionbulk', '', $e->getMessage());
         }
         $nodes = $xml['quiz']['#']['question'] ?? [];
 
         // The same question elements as DOM nodes, so that unmatched questions can be written to a new file.
         $dom = new \DOMDocument();
         if (!$dom->loadXML($content, LIBXML_NONET) || !$dom->documentElement) {
-            throw new \moodle_exception('bulkbadxml', 'qbank_importasversion', '', '');
+            throw new \moodle_exception('bulkbadxml', 'qbank_importasversionbulk', '', '');
         }
         $domnodes = [];
         foreach ($dom->documentElement->childNodes as $child) {
@@ -342,7 +342,7 @@ class bulk {
             }
         }
         if (count($domnodes) !== count($nodes)) {
-            throw new \moodle_exception('bulkbadxml', 'qbank_importasversion', '', '');
+            throw new \moodle_exception('bulkbadxml', 'qbank_importasversionbulk', '', '');
         }
 
         $categoryids = $DB->get_fieldset_select('question_categories', 'id', 'contextid = :contextid',
@@ -362,7 +362,7 @@ class bulk {
             $parsed = $format->import_questions([$node]);
             if (!$parsed || count($parsed) !== 1 || $format->importerrors) {
                 $name = trim((string) ($node['#']['name'][0]['#']['text'][0]['#'] ?? ''));
-                throw new \moodle_exception('bulkidnumberparseerror', 'qbank_importasversion', '', $name);
+                throw new \moodle_exception('bulkidnumberparseerror', 'qbank_importasversionbulk', '', $name);
             }
             $parsed = $parsed[0];
             $idnumber = trim((string) ($parsed->idnumber ?? ''));
@@ -371,14 +371,14 @@ class bulk {
             $entry = null;
             if ($idnumber !== '') {
                 if (isset($seen[$idnumber])) {
-                    throw new \moodle_exception('bulkidnumberduplicate', 'qbank_importasversion', '', $idnumber);
+                    throw new \moodle_exception('bulkidnumberduplicate', 'qbank_importasversionbulk', '', $idnumber);
                 }
                 $seen[$idnumber] = true;
                 $entries = $DB->get_records_select('question_bank_entries',
                     "idnumber = :idnumber AND questioncategoryid $insql",
                     ['idnumber' => $idnumber] + $inparams);
                 if (count($entries) > 1) {
-                    throw new \moodle_exception('bulkidnumberambiguous', 'qbank_importasversion', '', $idnumber);
+                    throw new \moodle_exception('bulkidnumberambiguous', 'qbank_importasversionbulk', '', $idnumber);
                 }
                 $entry = reset($entries) ?: null;
             }
@@ -391,14 +391,14 @@ class bulk {
                 $question = question_bank::load_question($latestid);
                 question_require_capability_on($question, 'edit');
                 if ($parsed->qtype !== $question->qtype->name()) {
-                    throw new \moodle_exception('bulkidnumberqtype', 'qbank_importasversion', '', (object) [
+                    throw new \moodle_exception('bulkidnumberqtype', 'qbank_importasversionbulk', '', (object) [
                         'idnumber' => $idnumber, 'file' => $parsed->qtype, 'bank' => $question->qtype->name()]);
                 }
                 if (!empty($parsed->fraction) && is_array($parsed->fraction)) {
                     foreach ($parsed->fraction as $i => $fraction) {
                         $grade = match_grade_options(question_bank::fraction_options_full(), $fraction, 'error');
                         if ($grade === false) {
-                            throw new \moodle_exception('bulkidnumberparseerror', 'qbank_importasversion', '',
+                            throw new \moodle_exception('bulkidnumberparseerror', 'qbank_importasversionbulk', '',
                                 $parsed->name);
                         }
                         $parsed->fraction[$i] = $grade;
@@ -478,7 +478,7 @@ class bulk {
                           WHERE qv.questionid = :id', ['id' => $questionid]);
                 } else {
                     $result->error = trim(html_to_text($output, 0, false)) ?:
-                        get_string('unknownerror', 'qbank_importasversion');
+                        get_string('unknownerror', 'qbank_importasversionbulk');
                 }
                 $rows[$i]['result'] = $result;
             }

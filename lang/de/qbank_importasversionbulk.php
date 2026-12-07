@@ -17,7 +17,7 @@
 /**
  * Plugin strings are defined here.
  *
- * @package   qbank_importasversion
+ * @package   qbank_importasversionbulk
  * @category  string
  * @copyright 2023 MootDACH DevCamp
  * @license   https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
@@ -57,3 +57,4 @@ $string['bulkresultstatus'] = 'Ergebnis';
 $string['bulkresultsuccess'] = 'Neue Version angelegt';
 $string['bulkresultsummary'] = 'Neue Versionen angelegt: {$a->successes}. Unverändert, keine neue Version: {$a->unchanged}. Gesamt: {$a->total}.';
 $string['bulktitle'] = 'Mehrere Fragen als neue Versionen importieren';
+$string['pluginname'] = 'Fragen als neue Versionen importieren (Bulk, ID-Nummer)';

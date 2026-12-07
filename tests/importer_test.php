@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
-namespace qbank_importasversion;
+namespace qbank_importasversionbulk;
 
 defined('MOODLE_INTERNAL') || die();
 global $CFG;
@@ -23,10 +23,10 @@ require_once($CFG->dirroot . '/question/format/xml/format.php');
 /**
  * Import validation and persistence tests.
  *
- * @package qbank_importasversion
+ * @package qbank_importasversionbulk
  * @copyright 2026 Oleksandr Kulkov
  * @license http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
- * @covers \qbank_importasversion\importer
+ * @covers \qbank_importasversionbulk\importer
  */
 final class importer_test extends \advanced_testcase {
     /** @var \question_definition Original Ready question. */
@@ -244,7 +244,7 @@ final class importer_test extends \advanced_testcase {
             $this->assertEmpty($this->events->get_events());
             $this->assertEmpty($this->format->questionids);
             if ($outcome === false) {
-                $this->assertEquals(get_string('unknownerror', 'qbank_importasversion'), $result->error);
+                $this->assertEquals(get_string('unknownerror', 'qbank_importasversionbulk'), $result->error);
             } else {
                 $this->assertEquals($outcome->error ?? $outcome->notice, $result->error);
             }
@@ -258,7 +258,7 @@ final class importer_test extends \advanced_testcase {
         $this->assertEquals($expectedstatus, $new[0]->status);
         $this->assertEquals([$new[0]->questionid], $this->format->questionids);
         $events = array_filter($this->events->get_events(), static function ($event) {
-            return $event instanceof \qbank_importasversion\event\question_version_imported;
+            return $event instanceof \qbank_importasversionbulk\event\question_version_imported;
         });
         $this->assertCount(1, $events);
         foreach ($this->versions as $id => $version) {
@@ -268,7 +268,7 @@ final class importer_test extends \advanced_testcase {
         if ($expectedstatus === 'draft') {
             $this->assertEquals([$this->question->id], array_values($available));
             $this->assertEquals(
-                get_string('importedwithwarningsasdraft', 'qbank_importasversion') . '<br>' . $outcome->notice,
+                get_string('importedwithwarningsasdraft', 'qbank_importasversionbulk') . '<br>' . $outcome->notice,
                 $result->notice
             );
         } else {

@@ -1,4 +1,4 @@
-@qbank @qbank_importasversion
+@qbank @qbank_importasversionbulk
 Feature: Importing a question as a new version of an existing question
   As a teacher
   To efficiently edit questions in certain ways
@@ -43,7 +43,7 @@ Feature: Importing a question as a new version of an existing question
   Scenario: Question can be imported as a new version
     When I am on the "Course 1" "core_question > course question bank" page logged in as teacher
     And I choose "Import a new version" action for "Test question" in the question bank
-    And I upload "question/bank/importasversion/tests/fixtures/edited-true-false-question.xml" file to "Import" filemanager
+    And I upload "question/bank/importasversionbulk/tests/fixtures/edited-true-false-question.xml" file to "Import" filemanager
     And I press "Import"
     Then I should see "New version of question 'Test question' imported successfully."
     And I should not see "The right answer is 'False'."
@@ -53,7 +53,7 @@ Feature: Importing a question as a new version of an existing question
   Scenario: Plain Import does not carry over the replaced version's tags
     When I am on the "Course 1" "core_question > course question bank" page logged in as teacher
     And I choose "Import a new version" action for "Test question" in the question bank
-    And I upload "question/bank/importasversion/tests/fixtures/edited-true-false-question.xml" file to "Import" filemanager
+    And I upload "question/bank/importasversionbulk/tests/fixtures/edited-true-false-question.xml" file to "Import" filemanager
     And I press "Import"
     Then I should see "v2" in the "Updated question" "table_row"
     And I should not see "source-tag" in the "Updated question" "table_row"
@@ -62,7 +62,7 @@ Feature: Importing a question as a new version of an existing question
   Scenario: Import and merge tags carries over the replaced version's tags
     When I am on the "Course 1" "core_question > course question bank" page logged in as teacher
     And I choose "Import a new version" action for "Test question" in the question bank
-    And I upload "question/bank/importasversion/tests/fixtures/edited-true-false-question.xml" file to "Import" filemanager
+    And I upload "question/bank/importasversionbulk/tests/fixtures/edited-true-false-question.xml" file to "Import" filemanager
     And I press "Import and merge tags"
     Then I should see "v2" in the "Updated question" "table_row"
     And I should see "source-tag" in the "Updated question" "table_row"
@@ -71,7 +71,7 @@ Feature: Importing a question as a new version of an existing question
   Scenario: Import and merge tags unions file tags with the replaced version's tags
     When I am on the "Course 1" "core_question > course question bank" page logged in as teacher
     And I choose "Import a new version" action for "Test question" in the question bank
-    And I upload "question/bank/importasversion/tests/fixtures/merge-source-tagged.xml" file to "Import" filemanager
+    And I upload "question/bank/importasversionbulk/tests/fixtures/merge-source-tagged.xml" file to "Import" filemanager
     And I press "Import and merge tags"
     Then I should see "v2" in the "Updated question" "table_row"
     And I should see "source-tag" in the "Updated question" "table_row"
@@ -81,7 +81,7 @@ Feature: Importing a question as a new version of an existing question
   Scenario: Problems are displayed
     When I am on the "Course 1" "core_question > course question bank" page logged in as teacher
     And I choose "Import a new version" action for "Test question" in the question bank
-    And I upload "question/bank/importasversion/tests/fixtures/multiple-questions.xml" file to "Import" filemanager
+    And I upload "question/bank/importasversionbulk/tests/fixtures/multiple-questions.xml" file to "Import" filemanager
     And I press "Import"
     Then I should see "Question import failed for 'Test question'."
     And I should see "Your file did not contain exactly one question!"

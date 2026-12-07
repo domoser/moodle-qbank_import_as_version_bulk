@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
-namespace qbank_importasversion;
+namespace qbank_importasversionbulk;
 
 defined('MOODLE_INTERNAL') || die();
 global $CFG;
@@ -24,10 +24,10 @@ require_once($CFG->dirroot . '/question/format/xml/format.php');
 /**
  * Import of any Moodle XML file, matching questions by ID number.
  *
- * @package qbank_importasversion
+ * @package qbank_importasversionbulk
  * @copyright 2026 Moodle contributors
  * @license http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
- * @covers \qbank_importasversion\bulk::import_by_idnumber
+ * @covers \qbank_importasversionbulk\bulk::import_by_idnumber
  */
 final class bulk_idnumber_test extends \advanced_testcase {
     /** @var \stdClass */
@@ -223,7 +223,7 @@ XML;
         $this->generator->create_question('shortanswer', null, [
             'category' => $this->category->id, 'idnumber' => 'B_T2_4.6.3-F06']);
         $this->expectException(\moodle_exception::class);
-        $this->expectExceptionMessage(get_string('bulkidnumberambiguous', 'qbank_importasversion', 'B_T2_4.6.3-F06'));
+        $this->expectExceptionMessage(get_string('bulkidnumberambiguous', 'qbank_importasversionbulk', 'B_T2_4.6.3-F06'));
         $this->import(self::shortanswer('New A', 'B_T2_4.6.3-F06'));
     }
 

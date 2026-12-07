@@ -14,14 +14,14 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
-namespace qbank_importasversion\privacy;
+namespace qbank_importasversionbulk\privacy;
 
 use core_privacy\local\metadata\null_provider;
 
 /**
- * Privacy Subsystem for qbank_importasversion implementing null_provider.
+ * Privacy Subsystem for qbank_importasversionbulk implementing null_provider.
  *
- * @package   qbank_importasversion
+ * @package   qbank_importasversionbulk
  * @category  privacy
  * @copyright 2023 MootDACH DevCamp
  * @license   http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later

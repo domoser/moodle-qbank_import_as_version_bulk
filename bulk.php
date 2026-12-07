@@ -17,20 +17,20 @@
 /**
  * Export and import question versions in the selected question's category.
  *
- * @package qbank_importasversion
+ * @package qbank_importasversionbulk
  * @copyright 2026 Moodle contributors
  * @license http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-use qbank_importasversion\bulk;
-use qbank_importasversion\form\bulk_idnumber_form;
-use qbank_importasversion\form\import_form;
+use qbank_importasversionbulk\bulk;
+use qbank_importasversionbulk\form\bulk_idnumber_form;
+use qbank_importasversionbulk\form\import_form;
 
 require_once(__DIR__ . '/../../../config.php');
 require_once($CFG->dirroot . '/question/editlib.php');
 require_once($CFG->dirroot . '/question/format.php');
 
-core_question\local\bank\helper::require_plugin_enabled('qbank_importasversion');
+core_question\local\bank\helper::require_plugin_enabled('qbank_importasversionbulk');
 
 $id = required_param('id', PARAM_INT);
 $returnurl = optional_param('returnurl', '', PARAM_LOCALURL);
@@ -61,10 +61,10 @@ if (!in_array($question->contextid, $allowedcontexts)) {
     throw new moodle_exception('nopermissions', 'error', '', 'edit question');
 }
 $category = $DB->get_record('question_categories', ['id' => $question->category], '*', MUST_EXIST);
-$pageurl = new moodle_url('/question/bank/importasversion/bulk.php', $params);
+$pageurl = new moodle_url('/question/bank/importasversionbulk/bulk.php', $params);
 $PAGE->set_url($pageurl);
 $PAGE->set_context($pagecontext);
-$PAGE->set_title(get_string('bulktitle', 'qbank_importasversion'));
+$PAGE->set_title(get_string('bulktitle', 'qbank_importasversionbulk'));
 $PAGE->set_heading($COURSE->fullname);
 $PAGE->activityheader->disable();
 
@@ -131,39 +131,39 @@ if ($iddata = $idform->get_data()) {
 }
 
 echo $OUTPUT->header();
-echo $OUTPUT->heading(get_string('bulktitle', 'qbank_importasversion'));
+echo $OUTPUT->heading(get_string('bulktitle', 'qbank_importasversionbulk'));
 echo $OUTPUT->notification(
-    get_string('bulkinstructions', 'qbank_importasversion', format_string($category->name)),
+    get_string('bulkinstructions', 'qbank_importasversionbulk', format_string($category->name)),
     'info'
 );
 $exporturl = new moodle_url($pageurl, ['export' => 1, 'sesskey' => sesskey()]);
-echo $OUTPUT->single_button($exporturl, get_string('bulkexport', 'qbank_importasversion'), 'get');
+echo $OUTPUT->single_button($exporturl, get_string('bulkexport', 'qbank_importasversionbulk'), 'get');
 
 if ($results !== null) {
     $successes = 0;
     $unchanged = 0;
     $table = new html_table();
     $table->head = [
-        get_string('bulkresultcategory', 'qbank_importasversion'),
-        get_string('bulkresultquestion', 'qbank_importasversion'),
-        get_string('bulkresultstatus', 'qbank_importasversion'),
-        get_string('bulkresultdetails', 'qbank_importasversion'),
+        get_string('bulkresultcategory', 'qbank_importasversionbulk'),
+        get_string('bulkresultquestion', 'qbank_importasversionbulk'),
+        get_string('bulkresultstatus', 'qbank_importasversionbulk'),
+        get_string('bulkresultdetails', 'qbank_importasversionbulk'),
     ];
     $table->attributes['class'] = 'generaltable';
     foreach ($results as $item) {
         $result = $item['result'];
         if (!empty($result->error)) {
-            $status = get_string('bulkresultfailed', 'qbank_importasversion');
+            $status = get_string('bulkresultfailed', 'qbank_importasversionbulk');
             $details = s($result->error);
         } else if (!empty($item['unchanged'])) {
             $unchanged++;
-            $status = get_string('bulkidnumberactionunchanged', 'qbank_importasversion');
+            $status = get_string('bulkidnumberactionunchanged', 'qbank_importasversionbulk');
             $details = '';
         } else {
             $successes++;
             $status = get_string(
                 !empty($result->notice) ? 'bulkresultdraft' : 'bulkresultsuccess',
-                'qbank_importasversion'
+                'qbank_importasversionbulk'
             );
             $details = !empty($result->notice) ? format_text($result->notice, FORMAT_HTML) : '';
         }
@@ -175,7 +175,7 @@ if ($results !== null) {
         ];
     }
     echo $OUTPUT->notification(
-        get_string('bulkresultsummary', 'qbank_importasversion', (object) [
+        get_string('bulkresultsummary', 'qbank_importasversionbulk', (object) [
             'successes' => $successes,
             'unchanged' => $unchanged,
             'total' => count($results),
@@ -193,26 +193,26 @@ if ($idrows !== null) {
     $counts = ['version' => 0, 'unchanged' => 0, 'new' => 0, 'skip' => 0, 'failed' => 0];
     $table = new html_table();
     $table->head = [
-        get_string('bulkresultquestion', 'qbank_importasversion'),
-        get_string('bulkidnumbercolumn', 'qbank_importasversion'),
-        get_string('bulkresultcategory', 'qbank_importasversion'),
-        get_string('bulkresultstatus', 'qbank_importasversion'),
-        get_string('bulkresultdetails', 'qbank_importasversion'),
+        get_string('bulkresultquestion', 'qbank_importasversionbulk'),
+        get_string('bulkidnumbercolumn', 'qbank_importasversionbulk'),
+        get_string('bulkresultcategory', 'qbank_importasversionbulk'),
+        get_string('bulkresultstatus', 'qbank_importasversionbulk'),
+        get_string('bulkresultdetails', 'qbank_importasversionbulk'),
     ];
     $table->attributes['class'] = 'generaltable';
     foreach ($idrows as $row) {
         $details = '';
         $status = get_string('bulkidnumberaction' . $row['action'] . ($idpreview ? 'preview' : ''),
-            'qbank_importasversion');
+            'qbank_importasversionbulk');
         $result = $row['result'] ?? null;
         if (!empty($result->error)) {
             $counts['failed']++;
-            $status = get_string('bulkresultfailed', 'qbank_importasversion');
+            $status = get_string('bulkresultfailed', 'qbank_importasversionbulk');
             $details = s($result->error);
         } else {
             $counts[$row['action']]++;
             if (!empty($result->notice)) {
-                $status = get_string('bulkresultdraft', 'qbank_importasversion');
+                $status = get_string('bulkresultdraft', 'qbank_importasversionbulk');
                 $details = format_text($result->notice, FORMAT_HTML);
             }
         }
@@ -220,7 +220,7 @@ if ($idrows !== null) {
             $status, $details];
     }
     echo $OUTPUT->notification(
-        get_string($idpreview ? 'bulkidnumbersummarypreview' : 'bulkidnumbersummary', 'qbank_importasversion',
+        get_string($idpreview ? 'bulkidnumbersummarypreview' : 'bulkidnumbersummary', 'qbank_importasversionbulk',
             (object) $counts),
         $idpreview ? \core\output\notification::NOTIFY_INFO :
             ($counts['failed'] ? \core\output\notification::NOTIFY_WARNING : \core\output\notification::NOTIFY_SUCCESS)

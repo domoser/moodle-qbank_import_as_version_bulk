@@ -17,12 +17,12 @@
 /**
  * Defines the import questions form.
  *
- * @package    qbank_importasversion
+ * @package    qbank_importasversionbulk
  * @copyright  2023 Andreas Steiger andreas.steiger@math.ethz.ch
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-namespace qbank_importasversion\form;
+namespace qbank_importasversionbulk\form;
 
 defined('MOODLE_INTERNAL') || die();
 
@@ -55,8 +55,8 @@ class import_form extends moodleform {
         );
         $mform->addRule('newfile', null, 'required', null, 'client');
 
-        $mform->addElement('advcheckbox', 'force', get_string('forceimport', 'qbank_importasversion'));
-        $mform->addHelpButton('force', 'forceimport', 'qbank_importasversion');
+        $mform->addElement('advcheckbox', 'force', get_string('forceimport', 'qbank_importasversionbulk'));
+        $mform->addHelpButton('force', 'forceimport', 'qbank_importasversionbulk');
         $mform->setDefault('force', 0);
         $mform->setType('force', PARAM_BOOL);
 
@@ -79,7 +79,7 @@ class import_form extends moodleform {
             $buttonarray[] = $mform->createElement(
                 'submit',
                 'mergetagsbutton',
-                get_string('importandmergetags', 'qbank_importasversion')
+                get_string('importandmergetags', 'qbank_importasversionbulk')
             );
         }
         $buttonarray[] = $mform->createElement('cancel');

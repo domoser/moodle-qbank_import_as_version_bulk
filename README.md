@@ -1,4 +1,4 @@
-# Import question as new version #
+# Import questions as new versions (bulk, ID number) #
 
 This plugin allows you to import a question from a Moodle XML file as a new version of an existing question.
 
@@ -16,7 +16,7 @@ and upload it on the same page. The export contains editable, visible latest ver
 selected category and all its subcategories. Questions can be removed from the file to exclude them.
 Each imported question stays in its original category.
 
-Keep the `qbank_importasversion_source` element and its contents unchanged for each question. It
+Keep the `qbank_importasversionbulk_source` element and its contents unchanged for each question. It
 identifies the original version even if the question name is changed. The file must be imported
 into the same Moodle installation and category tree. Standard Moodle XML exports do not contain this
 identifier and cannot be used for bulk import. Missing, duplicate, mismatched or stale identifiers,
@@ -52,27 +52,19 @@ In both ways, a question that is identical to its latest version gets no new ver
 exported and parsed again and compared field by field with the question from the file (attached files by name
 and content), so uploading the same file twice changes nothing.
 
-## Installing from the Moodle Marketplace
+## Installing
 
-Install from the Moodle Marketplace: https://marketplace.moodle.com/plugins/qbank_importasversion
+This is an extended fork of [qbank_importasversion](https://github.com/maths/moodle-qbank_importasversion) with its
+own component name, `qbank_importasversionbulk`, so it can be installed next to the original plugin.
 
+Install the ZIP file under Site administration > Plugins > Install plugins, or with git. For Moodle versions up
+to 5.0, type these commands in the root folder of your Moodle install:
 
-### Install using git
+    git clone https://github.com/domoser/moodle-qbank_import_as_version_bulk.git question/bank/importasversionbulk
+    echo /question/bank/importasversionbulk/ >> .git/info/exclude
 
-Or you can install using git. For Moodle versions up to 5.0, type these commands in the root folder of your Moodle install:
-
-    git clone https://github.com/maths/moodle-qbank_importasversion.git question/bank/importasversion
-    echo /question/bank/importasversion/ >> .git/info/exclude
-
-Moodle 5.1 introduced a new folder structure. From the root folder, type these commands:
-
-    git clone https://github.com/maths/moodle-qbank_importasversion.git public/question/bank/importasversion
-    echo /public/question/bank/importasversion/ >> .git/info/exclude
-
-Then run the moodle update process
-
-Site administration > Notifications
-
+From Moodle 5.1, use `public/question/bank/importasversionbulk` instead. Then run the Moodle update process under
+Site administration > Notifications.
 
 ## Credits ##
 

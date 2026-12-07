@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
-namespace qbank_importasversion;
+namespace qbank_importasversionbulk;
 
 use context;
 use context_course;
@@ -23,7 +23,7 @@ use core_tag_area;
 use core_tag_tag;
 use moodle_exception;
 use moodle_url;
-use qbank_importasversion\form\import_form;
+use qbank_importasversionbulk\form\import_form;
 use qformat_xml;
 use question_bank;
 use ReflectionMethod;
@@ -38,11 +38,11 @@ require_once(__DIR__ . '/../classes/form/import_form.php');
 /**
  * Tests for the "Import and merge tags" behaviour of {@see importer::import_file()}.
  *
- * @package   qbank_importasversion
+ * @package   qbank_importasversionbulk
  * @category  test
  * @copyright 2026 The Open University
  * @license   http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
- * @covers    \qbank_importasversion\importer
+ * @covers    \qbank_importasversionbulk\importer
  */
 final class importer_merge_tags_test extends \advanced_testcase {
     protected function setUp(): void {
@@ -345,7 +345,7 @@ final class importer_merge_tags_test extends \advanced_testcase {
     public function test_merge_button_hidden_when_tagging_disabled(): void {
         global $PAGE, $DB;
         $this->setAdminUser();
-        $PAGE->set_url(new moodle_url('/question/bank/importasversion/import.php'));
+        $PAGE->set_url(new moodle_url('/question/bank/importasversionbulk/import.php'));
 
         $area = $DB->get_record('tag_area', ['component' => 'core_question', 'itemtype' => 'question'], '*', MUST_EXIST);
         core_tag_area::update($area, ['enabled' => 0]);

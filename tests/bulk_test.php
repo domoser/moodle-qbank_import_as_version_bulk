@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
-namespace qbank_importasversion;
+namespace qbank_importasversionbulk;
 
 defined('MOODLE_INTERNAL') || die();
 global $CFG;
@@ -24,10 +24,10 @@ require_once($CFG->dirroot . '/question/format/xml/format.php');
 /**
  * Round-trip and identity validation for category imports.
  *
- * @package qbank_importasversion
+ * @package qbank_importasversionbulk
  * @copyright 2026 Moodle contributors
  * @license http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
- * @covers \qbank_importasversion\bulk
+ * @covers \qbank_importasversionbulk\bulk
  */
 final class bulk_test extends \advanced_testcase {
     /** @var \stdClass */
@@ -74,7 +74,7 @@ final class bulk_test extends \advanced_testcase {
         global $DB;
 
         $xml = bulk::export($this->category);
-        $this->assertSame(2, substr_count($xml, '<qbank_importasversion_source '));
+        $this->assertSame(2, substr_count($xml, '<qbank_importasversionbulk_source '));
         $xml = str_replace('<text>First</text>', '<text>Renamed</text>', $xml);
         $results = $this->import_xml($xml);
         $this->assertCount(2, $results);
@@ -109,7 +109,7 @@ final class bulk_test extends \advanced_testcase {
         ]);
 
         $xml = bulk::export($this->category);
-        $this->assertSame(3, substr_count($xml, '<qbank_importasversion_source '));
+        $this->assertSame(3, substr_count($xml, '<qbank_importasversionbulk_source '));
         $results = $this->import_xml($xml);
         $childresult = array_values(array_filter($results, static function ($item) {
             return $item['name'] === 'Nested question';
@@ -141,11 +141,11 @@ final class bulk_test extends \advanced_testcase {
         ]);
         $outsidequestion = \question_bank::load_question($outsidequestion->id);
         $xml = preg_replace_callback(
-            '/<qbank_importasversion_source id="[^"]+">[^<]*<\/qbank_importasversion_source>/',
+            '/<qbank_importasversionbulk_source id="[^"]+">[^<]*<\/qbank_importasversionbulk_source>/',
             static function () use ($outsidequestion) {
-                return '<qbank_importasversion_source id="' . $outsidequestion->id . '">' .
+                return '<qbank_importasversionbulk_source id="' . $outsidequestion->id . '">' .
                     htmlspecialchars($outsidequestion->stamp, ENT_QUOTES | ENT_XML1, 'UTF-8') .
-                    '</qbank_importasversion_source>';
+                    '</qbank_importasversionbulk_source>';
             },
             $xml,
             1
@@ -170,15 +170,15 @@ final class bulk_test extends \advanced_testcase {
         $xml = bulk::export($this->category);
         if ($change === 'missing') {
             $index = 0;
-            $xml = preg_replace_callback('/<qbank_importasversion_source[^>]*>[^<]*<\/qbank_importasversion_source>/',
+            $xml = preg_replace_callback('/<qbank_importasversionbulk_source[^>]*>[^<]*<\/qbank_importasversionbulk_source>/',
                 static function ($match) use (&$index) {
                     return ++$index === 2 ? '' : $match[0];
                 }, $xml);
         } else if ($change === 'mismatch') {
-            $xml = preg_replace('/(<qbank_importasversion_source id=")\d+(")/', '${1}999999${2}', $xml, 1);
+            $xml = preg_replace('/(<qbank_importasversionbulk_source id=")\d+(")/', '${1}999999${2}', $xml, 1);
         } else if ($change === 'duplicate') {
             $first = null;
-            $xml = preg_replace_callback('/<qbank_importasversion_source[^>]*>[^<]*<\/qbank_importasversion_source>/',
+            $xml = preg_replace_callback('/<qbank_importasversionbulk_source[^>]*>[^<]*<\/qbank_importasversionbulk_source>/',
                 static function ($match) use (&$first) {
                     if ($first === null) {
                         $first = $match[0];
