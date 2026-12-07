@@ -23,6 +23,7 @@
  */
 
 use qbank_importasversion\bulk;
+use qbank_importasversion\form\bulk_idnumber_form;
 use qbank_importasversion\form\import_form;
 
 require_once(__DIR__ . '/../../../config.php');
@@ -99,6 +100,36 @@ if ($data = $form->get_data()) {
     }
 }
 
+$idform = new bulk_idnumber_form($pageurl);
+$idform->set_data($params);
+if ($idform->is_cancelled()) {
+    redirect(new moodle_url($returnurl));
+}
+$idrows = null;
+$idpreview = false;
+if ($iddata = $idform->get_data()) {
+    $idpreview = isset($iddata->previewbutton);
+    $filename = $idform->get_new_filename('idnumberfile');
+    $file = make_request_directory() . '/' . $filename;
+    if (!$idform->save_file('idnumberfile', $file, true)) {
+        throw new moodle_exception('uploadproblem');
+    }
+    $format = new qformat_xml();
+    $format->displayprogress = false;
+    $format->setCourse($COURSE);
+    $format->setContexts([context::instance_by_id($category->contextid)]);
+    if (!$format->importpreprocess()) {
+        throw new moodle_exception('cannotimport', 'question');
+    }
+    $importcontexts = (new core_question\local\bank\question_edit_contexts($pagecontext))
+        ->having_one_edit_tab_cap('import');
+    $idrows = bulk::import_by_idnumber($format, $file, $category, $importcontexts, $COURSE,
+        !empty($iddata->createnew), isset($iddata->mergetagsbutton), !empty($iddata->force), $idpreview);
+    if (!$idpreview && !$format->importpostprocess()) {
+        throw new moodle_exception('cannotimport', 'question');
+    }
+}
+
 echo $OUTPUT->header();
 echo $OUTPUT->heading(get_string('bulktitle', 'qbank_importasversion'));
 echo $OUTPUT->notification(
@@ -151,4 +182,45 @@ if ($results !== null) {
 }
 
 $form->display();
+
+if ($idrows !== null) {
+    $counts = ['version' => 0, 'new' => 0, 'skip' => 0, 'failed' => 0];
+    $table = new html_table();
+    $table->head = [
+        get_string('bulkresultquestion', 'qbank_importasversion'),
+        get_string('bulkidnumbercolumn', 'qbank_importasversion'),
+        get_string('bulkresultcategory', 'qbank_importasversion'),
+        get_string('bulkresultstatus', 'qbank_importasversion'),
+        get_string('bulkresultdetails', 'qbank_importasversion'),
+    ];
+    $table->attributes['class'] = 'generaltable';
+    foreach ($idrows as $row) {
+        $details = '';
+        $status = get_string('bulkidnumberaction' . $row['action'] . ($idpreview ? 'preview' : ''),
+            'qbank_importasversion');
+        $result = $row['result'] ?? null;
+        if (!empty($result->error)) {
+            $counts['failed']++;
+            $status = get_string('bulkresultfailed', 'qbank_importasversion');
+            $details = s($result->error);
+        } else {
+            $counts[$row['action']]++;
+            if (!empty($result->notice)) {
+                $status = get_string('bulkresultdraft', 'qbank_importasversion');
+                $details = format_text($result->notice, FORMAT_HTML);
+            }
+        }
+        $table->data[] = [format_string($row['name']), s($row['idnumber']), format_string($row['category']),
+            $status, $details];
+    }
+    echo $OUTPUT->notification(
+        get_string($idpreview ? 'bulkidnumbersummarypreview' : 'bulkidnumbersummary', 'qbank_importasversion',
+            (object) $counts),
+        $idpreview ? \core\output\notification::NOTIFY_INFO :
+            ($counts['failed'] ? \core\output\notification::NOTIFY_WARNING : \core\output\notification::NOTIFY_SUCCESS)
+    );
+    echo html_writer::table($table);
+}
+
+$idform->display();
 echo $OUTPUT->footer();

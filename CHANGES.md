@@ -4,6 +4,8 @@
 
 * Export a category's editable questions with source identities for offline editing.
 * Import the edited XML as new versions, checking identities, permissions and stale versions.
+* Import any Moodle XML file, matching questions by ID number: matches get a new version, other questions are
+  created as new questions (or skipped), with a preview and a German translation.
 
 ## Changes in version 1.6
 

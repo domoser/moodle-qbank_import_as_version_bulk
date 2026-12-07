@@ -31,6 +31,24 @@ successfully imported questions. The existing options for merging tags and retai
 drafts apply to each imported question.
 
 
+## Bulk import by ID number
+
+On the same page, **Import any Moodle XML file, matching questions by ID number** accepts any Moodle XML file,
+for example one written by a question generator or exported from another Moodle site. For each question in the
+file, the plugin looks for a question with the same ID number in the question bank of the category where the
+page was opened (all categories of that course or context):
+
+- Exactly one match: the question gets a new version and stays in its current category. The question type
+  must be the same.
+- No match, or no ID number: the question is created as a new question, as in a normal import, using the
+  categories given in the file below the current category. Uncheck **Create questions without a match as new
+  questions** to skip these instead.
+- An ID number that occurs twice in the file, or more than once in the question bank, an invalid question or a
+  changed question type stops the upload before anything is saved.
+
+**Preview** shows for every question what will happen, without saving anything. Importing the same file twice
+creates a second new version of every matched question, so only upload the questions you want to update.
+
 ## Installing from the Moodle Marketplace
 
 Install from the Moodle Marketplace: https://marketplace.moodle.com/plugins/qbank_importasversion
