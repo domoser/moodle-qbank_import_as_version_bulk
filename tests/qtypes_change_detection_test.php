@@ -158,6 +158,9 @@ final class qtypes_change_detection_test extends \advanced_testcase {
             $question = $generator->create_question($qtype, $which, ['category' => $this->category->id, 'idnumber' => 'Q1']);
             $xml = $this->export($question->id);
             $this->parse($xml);
+            if (strpos($xml, '<idnumber>Q1</idnumber>') === false) {
+                throw new \coding_exception('The ID number is not kept for this question type.');
+            }
         } catch (\Throwable $e) {
             // Older Moodle versions lack some test questions, or cannot read their own XML export of them.
             $this->markTestSkipped("No test question of type {$qtype} that Moodle's XML format can export and import: " .
