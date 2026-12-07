@@ -287,13 +287,35 @@ class bulk {
         if (preg_match('/itemid$/', $key)) {
             return self::draft_files_hash((int) $value);
         }
-        if (is_bool($value) || $value === null) {
-            return (string) (int) $value;
+        if (is_int($value) && $value > 0 && self::is_draft_itemid($value)) {
+            // Some question types keep draft areas under other keys, for example the background image of drag
+            // and drop onto image questions.
+            return self::draft_files_hash($value);
+        }
+        if (is_bool($value) || $value === null || $value === '') {
+            // Empty and zero are the same for settings such as the word limits of essay questions.
+            return '0';
         }
         if (is_numeric($value)) {
             return rtrim(rtrim(sprintf('%.7F', (float) $value), '0'), '.');
         }
         return trim(str_replace("\r\n", "\n", (string) $value));
+    }
+
+    /**
+     * Whether a number is the item id of a draft area of the current user that holds files.
+     *
+     * @param int $itemid Number to check.
+     * @return bool True for a draft area with files.
+     */
+    private static function is_draft_itemid(int $itemid): bool {
+        global $DB, $USER;
+        return $DB->record_exists('files', [
+            'contextid' => \context_user::instance($USER->id)->id,
+            'component' => 'user',
+            'filearea' => 'draft',
+            'itemid' => $itemid,
+        ]);
     }
 
     /**
