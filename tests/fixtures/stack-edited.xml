@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<quiz>
+  <question type="stack">
+    <name><text>Own arithmetic question edited</text></name>
+    <idnumber>stack-version-test</idnumber>
+    <questiontext format="html"><text><![CDATA[<p>Double {@b@}: [[input:ans1]] [[validation:ans1]]</p>]]></text></questiontext>
+    <generalfeedback format="html"><text><![CDATA[<p>Edited solution: 2 * {@b@}.</p>]]></text></generalfeedback>
+    <defaultgrade>1</defaultgrade>
+    <questionvariables><text>b:rand(7)+2; answer:2*b;</text></questionvariables>
+    <questionnote><text>{@b@}</text></questionnote>
+    <specificfeedback><text>[[feedback:check]]</text></specificfeedback>
+    <input><name>ans1</name><type>algebraic</type><tans>answer</tans><boxsize>18</boxsize></input>
+    <prt>
+      <name>check</name>
+      <feedbackvariables><text>expected:answer;</text></feedbackvariables>
+      <node>
+        <name>0</name><answertest>AlgEquiv</answertest><sans>ans1</sans><tans>expected</tans>
+        <falsenextnode>1</falsenextnode>
+        <trueanswernote>edited-correct</trueanswernote><falseanswernote>try-next</falseanswernote>
+        <truefeedback><text>Edited correct feedback.</text></truefeedback>
+      </node>
+      <node>
+        <name>1</name><answertest>AlgEquiv</answertest><sans>ans1</sans><tans>b</tans>
+        <trueanswernote>forgot-double</trueanswernote><falseanswernote>edited-incorrect</falseanswernote>
+        <truefeedback><text>Remember to double.</text></truefeedback>
+        <falsefeedback><text>Edited incorrect feedback.</text></falsefeedback>
+      </node>
+    </prt>
+    <deployedseed>33</deployedseed><deployedseed>44</deployedseed>
+  </question>
+</quiz>

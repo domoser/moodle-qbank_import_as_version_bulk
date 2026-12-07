@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<quiz>
+  <question type="stack">
+    <name><text>Own arithmetic question</text></name>
+    <idnumber>stack-version-test</idnumber>
+    <questiontext format="html"><text><![CDATA[<p>Add one to {@a@}: [[input:ans1]] [[validation:ans1]]</p>]]></text></questiontext>
+    <generalfeedback format="html"><text><![CDATA[<p>Original solution: {@a@} + 1.</p>]]></text></generalfeedback>
+    <defaultgrade>1</defaultgrade>
+    <questionvariables><text>a:rand(5)+1; ta:a+1;</text></questionvariables>
+    <questionnote><text>{@a@}</text></questionnote>
+    <specificfeedback><text>[[feedback:prt1]]</text></specificfeedback>
+    <input><name>ans1</name><type>algebraic</type><tans>ta</tans><boxsize>12</boxsize></input>
+    <prt>
+      <name>prt1</name>
+      <node>
+        <name>0</name><answertest>AlgEquiv</answertest><sans>ans1</sans><tans>ta</tans>
+        <trueanswernote>original-correct</trueanswernote><falseanswernote>original-incorrect</falseanswernote>
+        <truefeedback><text>Original correct feedback.</text></truefeedback>
+        <falsefeedback><text>Original incorrect feedback.</text></falsefeedback>
+      </node>
+    </prt>
+    <deployedseed>11</deployedseed><deployedseed>22</deployedseed>
+  </question>
+</quiz>
