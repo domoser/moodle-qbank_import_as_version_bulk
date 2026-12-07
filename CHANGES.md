@@ -1,5 +1,12 @@
 # Change log for the Import question as new version question bank plugin
 
+## qbank_importasversionbulk 1.0.1
+
+* Change detection fixed for essay word limits and drag and drop onto image questions, which always counted as
+  changed. New test covering all standard question types and STACK: every single changed value is detected.
+* Works with Moodle 5.1 and later (xmlize is loaded explicitly).
+* Requires Moodle 4.1 or later: in Moodle 4.0, Cloze questions are not found by their ID number.
+
 ## qbank_importasversionbulk 1.0.0 (fork of qbank_importasversion 1.6.0)
 
 * New component name qbank_importasversionbulk, so the fork can be installed next to the original plugin.
