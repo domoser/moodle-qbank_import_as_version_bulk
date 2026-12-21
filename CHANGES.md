@@ -6,6 +6,7 @@
   changed. New test covering all standard question types and STACK: every single changed value is detected.
 * Works with Moodle 5.1 and later (xmlize is loaded explicitly).
 * Requires Moodle 4.1 or later: in Moodle 4.0, Cloze questions are not found by their ID number.
+* Complete German translation and a German guide (ANLEITUNG.md) for installation and use.
 
 ## qbank_importasversionbulk 1.0.0 (fork of qbank_importasversion 1.6.0)
 
