@@ -1,5 +1,7 @@
 # Import questions as new versions (bulk, ID number) #
 
+**Deutsche Anleitung (Installation und Bedienung): [ANLEITUNG.md](ANLEITUNG.md)**
+
 This plugin allows you to import a question from a Moodle XML file as a new version of an existing question.
 
 Once this plugin is installed, in the question bank, in the action menu for each question, there is a new option
